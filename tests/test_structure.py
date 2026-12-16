@@ -1,0 +1,70 @@
+"""Test contributions in a temporary catalogue without executing submitted DSP."""
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import uuid
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ContributionTest(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        shutil.copy(ROOT / 'sync.py', self.root)
+        self.catalog = json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))
+        self.mixer = self.root / 'engine/src/contract/sc-dsp.json'
+        self.vst = self.root / 'dsp/ScDsp.inc'
+        for file in (self.mixer, self.vst):
+            file.parent.mkdir(parents=True)
+        self.effect = {
+            'id': 'trial.trim', 'uuid': str(uuid.uuid4()), 'name': 'Trial Trim',
+            'category': 'Gain', 'source': 'https://github.com/timox/SC-DSP',
+            'author': 'Local test', 'license': 'GPL-3.0',
+            'description': 'Réglage de niveau', 'expression': 'input * trimDb.dbamp',
+            'parameters': [dict(name='trimDb', min=-60, max=0, default=-6,
+                                unit='dB', help='Gain de sortie')],
+        }
+        self.catalog['effects'].append(self.effect)
+
+    def sync(self, *args):
+        (self.root / 'catalog.json').write_text(json.dumps(self.catalog), encoding='utf-8')
+        return subprocess.run([sys.executable, 'sync.py', '--mixer', '.', '--vst', '.', *args],
+                              cwd=self.root, capture_output=True, text=True)
+
+    def test_new_entry_and_stale_snapshots(self):
+        result = self.sync()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(self.mixer.read_text(encoding='utf-8')), self.catalog)
+        cpp = self.vst.read_text(encoding='utf-8')
+        for part in ('SC-DSP - Trial Trim', '// @range trimDb -60 0',
+                     '{ |input, trimDb| input * trimDb.dbamp }', '0.9f', 'Gain de sortie'):
+            self.assertIn(part, cpp)
+        self.assertEqual(self.sync('--check').returncode, 0)
+        for file in (self.mixer, self.vst):
+            original = file.read_bytes()
+            file.write_bytes(b'stale')
+            self.assertNotEqual(self.sync('--check').returncode, 0)
+            self.assertEqual(file.read_bytes(), b'stale')
+            file.write_bytes(original)
+
+    def test_reject_invalid_entries_before_writing(self):
+        existing = self.catalog['effects'][0]
+        for changes in ({'id': existing['id']}, {'uuid': existing['uuid']},
+                        {'name': existing['name']}, {'parameters': []},
+                        {'expression': 'input * 0.5'}, {'expression': 'input; 0.exit'},
+                        {'parameters': [dict(self.effect['parameters'][0], default=1)]}):
+            with self.subTest(changes=changes):
+                self.catalog['effects'][-1] = {**self.effect, **changes}
+                self.assertNotEqual(self.sync().returncode, 0)
+                self.assertFalse(self.mixer.exists())
+                self.assertFalse(self.vst.exists())
+
+
+if __name__ == '__main__':
+    unittest.main()

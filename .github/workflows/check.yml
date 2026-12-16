@@ -8,6 +8,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 test_catalog.py
+      - run: python3 tests/test_structure.py
       - run: |
           mkdir -p build/engine/src/contract build/dsp
           python3 sync.py --mixer build --vst build
