@@ -1,0 +1,39 @@
+# SC-DSP
+
+A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox/SCMixer) and [SC-VST](https://github.com/timox/SC-VST). The two hosts build their own SynthDefs from the same [catalogue](catalog.json). Each application bundles a reviewed snapshot and works offline.
+
+| Origin | Effects | What to listen for |
+| --- | --- | --- |
+| [GFX](https://github.com/redFrik/GFX/tree/7f7f7cc2660b938cb0cdda4f7f10307035127d19/Modules) | LPF, HPF, RLPF, RHPF | Cutoff, resonance and output level |
+| GFX | Soft, Tanh | Asymmetric saturation with level compensation |
+| [Sleet](https://github.com/madskjeldgaard/Sleet/tree/a80111a31b993c89542a34d5592b58cc07e14ebe/modules) | DC, Ring, Bitcrush, Shaper | DC removal, ring modulation, quantisation and waveshaping |
+
+Start at low volume. GFX filters retain their +3 or +6 dB defaults. Resonance can produce large peaks. Keep cutoff below half the sample rate. The gain floor is −120 dB because both hosts need finite bounds. GFX frequencies use physical Hz and the native host sliders. Sleet DC caps the coefficient below one. Shaper exposes the active range of the original clamp.
+
+## Try it in builds with SC-DSP
+
+- SCMixer • Open **Traitements → Couloirs → Bibliothèque**, search for SC-DSP, insert an effect and open **Fiche DSP** in the inspector. Each step saves its own formula and parameters.
+- SC-VST • Select **Presets**, choose an **SC-DSP -** entry, load it and start SC. The same presets are built into Direct and TimoxVasio SC FX. Duplicate a preset to save edits.
+
+## Contribute an effect
+
+Use Python 3.10+ and a trusted local checkout. Edit one entry in a copy of the JSON catalogue. Choose a stable lowercase id and a fresh UUID v4. Include the author's name, original licence, source URL pinned to a revision, description, one expression and ordered numeric parameters. Each parameter requires a unique name, finite bounds, default, unit and help. Keep parameter order stable for automation. Bump the catalogue version on changes.
+
+The expression receives audio as `input` and returns one audio channel per incoming channel. Use the common subset accepted by SCMixer’s [formula validator](https://github.com/timox/SCMixer/blob/main/engine/src/sc/variant-formula.js) and SC-VST’s embedded server. Leave buses, node lifetime, bypass and dry/wet to the hosts. SC-VST provides 16 macro slots. Keep functions independent of external buffers and extension classes.
+
+Review contributions before compiling them. SuperCollider source can execute code. Static checks do not sandbox it. The hosts never download or automatically install contributions.
+
+With all three repositories checked out next to each other, run
+
+```sh
+python3 test_catalog.py
+python3 test_catalog.py --sclang sclang
+python3 sync.py --mixer ../SCMixer --vst ../SC-VST
+python3 sync.py --check --mixer ../SCMixer --vst ../SC-VST
+```
+
+The first command checks the data. The second compiles graphs at widths 1, 2 and 3. The last two write and verify the host snapshots. Run the respective engine and CMake tests, then submit the snapshots with the integration changes. The catalogue is a build input. Updates require rebuilding each host.
+
+## Credits and licence
+
+SC-DSP adaptations are distributed under [GPLv3](LICENSE). Thanks to Fredrik Olofsson (GFX 0.3.7, GPL as declared in GFX.quark) and Mads Kjeldgaard (Sleet 0.04, GPLv3). Each catalogue entry links to the original code. The adaptations extract DSP expressions, rename arguments, expand local calculations and document controls. No GUI or Quark installation is required.
