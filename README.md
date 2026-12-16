@@ -37,3 +37,7 @@ The first command checks the data. The second compiles graphs at widths 1, 2 and
 ## Credits and licence
 
 SC-DSP adaptations are distributed under [GPLv3](LICENSE). Thanks to Fredrik Olofsson (GFX 0.3.7, GPL as declared in GFX.quark) and Mads Kjeldgaard (Sleet 0.04, GPLv3). Each catalogue entry links to the original code. The adaptations extract DSP expressions, rename arguments, expand local calculations and document controls. No GUI or Quark installation is required.
+
+## Compare the two audio paths
+
+With both integrations checked out alongside this repository, install SCMixer engine dependencies with `npm ci` in its engine directory. On Linux, put `sclang` and `scsynth` on PATH and install NumPy and SciPy. Run `python3 tests/compare.py`. This compiles the SCMixer lane variant and the SC-VST function via their respective production generators. It renders one second of two tones and a DC offset at 48 kHz with 64-frame blocks. Each effect must produce finite, non-silent stereo output and a maximum absolute difference below 0.00001 at the declared defaults. This checks DSP parity before host automation, latency compensation or playback.
