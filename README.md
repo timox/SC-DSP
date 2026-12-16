@@ -17,6 +17,8 @@ Start at low volume. GFX filters retain their +3 or +6 dB defaults. Resonance ca
 
 ## Contribute an effect
 
+See the [contribution guide in French](CONTRIBUTING.md) for a worked example and the required host changes. A successful export alone does not establish host compatibility.
+
 Use Python 3.10+ and a trusted local checkout. Edit one entry in a copy of the JSON catalogue. Choose a stable lowercase id and a fresh UUID v4. Include the author's name, original licence, source URL pinned to a revision, description, one expression and ordered numeric parameters. Each parameter requires a unique name, finite bounds, default, unit and help. Keep parameter order stable for automation. Bump the catalogue version on changes.
 
 The expression receives audio as `input` and returns one audio channel per incoming channel. Use the common subset accepted by SCMixer’s [formula validator](https://github.com/timox/SCMixer/blob/main/engine/src/sc/variant-formula.js) and SC-VST’s embedded server. Leave buses, node lifetime, bypass and dry/wet to the hosts. SC-VST provides 16 macro slots. Keep functions independent of external buffers and extension classes.
