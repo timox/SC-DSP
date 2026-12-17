@@ -7,12 +7,16 @@ A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox
 | [GFX](https://github.com/redFrik/GFX/tree/7f7f7cc2660b938cb0cdda4f7f10307035127d19/Modules) | LPF, HPF, RLPF, RHPF | Cutoff, resonance and output level |
 | GFX | Soft, Tanh | Asymmetric saturation with level compensation |
 | [Sleet](https://github.com/madskjeldgaard/Sleet/tree/a80111a31b993c89542a34d5592b58cc07e14ebe/modules) | DC, Ring, Bitcrush, Shaper | DC removal, ring modulation, quantisation and waveshaping |
+| SuperCollider | Band Pass, Notch, Parametric Bell, Low Shelf, High Shelf, Ladder | Bandwidth, boost, attenuation and resonance |
+| SuperCollider | Hard Clip, Compressor, Expander | Peak clipping and dynamics around the threshold |
+| SuperDirt concepts | Tremolo, Three Formants | Rhythmic attenuation and three weighted resonances |
+| Faust | Cubic Drive | Soft saturation with a peak magnitude of 2/3 |
 
 Start at low volume. GFX filters retain their +3 or +6 dB defaults. Resonance can produce large peaks. Keep cutoff below half the sample rate. The gain floor is −120 dB because both hosts need finite bounds. GFX frequencies use physical Hz and the native host sliders. Sleet DC caps the coefficient below one. Shaper exposes the active range of the original clamp.
 
 ## Try it in builds with SC-DSP
 
-- SCMixer • Open **Traitements → Couloirs → Bibliothèque**, search for SC-DSP, insert an effect and open **Fiche DSP** in the inspector. Each step saves its own formula and parameters.
+- SCMixer • Open **Couloirs → Bibliothèque**, search for SC-DSP, insert an effect and open **Fiche DSP** in the inspector. Each step saves its own formula and parameters.
 - SC-VST • Select **Presets**, choose an **SC-DSP -** entry, load it and start SC. The same presets are built into Direct and TimoxVasio SC FX. Duplicate a preset to save edits.
 
 ## Contribute an effect
@@ -39,6 +43,8 @@ The first command checks the data. The second compiles graphs at widths 1, 2 and
 ## Credits and licence
 
 SC-DSP adaptations are distributed under [GPLv3](LICENSE). Thanks to Fredrik Olofsson (GFX 0.3.7, GPL as declared in GFX.quark) and Mads Kjeldgaard (Sleet 0.04, GPLv3). Each catalogue entry links to the original code. The adaptations extract DSP expressions, rename arguments, expand local calculations and document controls. No GUI or Quark installation is required.
+
+Version 1.1.0 adds nine effects built with standard SuperCollider UGens. Tremolo and Three Formants are independent implementations inspired by the ideas behind SuperDirt’s dirt_tremolo and dirt_vowel (GPLv2). Three Formants uses three adjustable filters. Cubic Drive adapts Julius O. Smith III’s Faust ef.cubicnl with zero bias and linear input gain. Its [STK licence](STK-4.3.0.md) accompanies the catalogue. No additional plugins are required.
 
 ## Compare the two audio paths
 
