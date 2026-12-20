@@ -12,6 +12,8 @@ A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox
 | SuperDirt concepts | Tremolo, Three Formants | Rhythmic attenuation and three weighted resonances |
 | Faust | Cubic Drive | Soft saturation with a peak magnitude of 2/3 |
 
+[DJ processors](DJ.md) • four-band EQ, multimode filter with LFO, crossfader and headphone branch gains. Digital approximations with documented limits.
+
 Start at low volume. GFX filters retain their +3 or +6 dB defaults. Resonance can produce large peaks. Keep cutoff below half the sample rate. The gain floor is −120 dB because both hosts need finite bounds. GFX frequencies use physical Hz and the native host sliders. Sleet DC caps the coefficient below one. Shaper exposes the active range of the original clamp.
 
 ## Try it in builds with SC-DSP
