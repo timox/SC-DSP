@@ -709,7 +709,7 @@
       "author": "SCMixer",
       "license": "GPL-3.0",
       "description": "Passe-bas, bande et haut combinables. Biquads numériques, sans saturation VCA. LFO sinusoïdal libre, sans synchronisation. Surveiller les crêtes.",
-      "expression": "(input * bandMix) + (BLowPass.ar(input, (centerHz * (2.pow(SinOsc.ar(cycleHz, 0, sweepOct)))).clip(30, 10000), filterQ.reciprocal) * (lowMix - bandMix)) + (BHiPass.ar(input, (centerHz * (2.pow(SinOsc.ar(cycleHz, 0, sweepOct)))).clip(30, 10000), filterQ.reciprocal) * (highMix - bandMix))",
+      "expression": "(input * bandMix) + (BLowPass.ar(input, (centerHz * (2.pow(SinOsc.ar(cycleHz, 0, sweepOct)))).clip(30, 10000), filterQ.reciprocal, (lowMix - bandMix))) + (BHiPass.ar(input, (centerHz * (2.pow(SinOsc.ar(cycleHz, 0, sweepOct)))).clip(30, 10000), filterQ.reciprocal, (highMix - bandMix)))",
       "parameters": [
         {
           "name": "centerHz",
