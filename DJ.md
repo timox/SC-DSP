@@ -25,3 +25,26 @@ Calculs originaux sous GPL-3.0. Référence fonctionnelle [Allen & Heath Xone:92
 Sur un catalogue relu, avec sclang et scsynth dans PATH, lancer `python3 tests/dj_render.py`. Le rendu NRT utilise des sinus à −20 dB crête, 48 kHz, WAV 24 bits. Les 14 points de contrôle acceptent 0,15 dB d’écart aux calculs, avec un plancher d’affichage de −120 dB. Ce seuil est une tolérance de test logiciel. La compilation mono, stéréo et trois canaux se vérifie séparément avec `python3 test_catalog.py --sclang sclang`.
 
 Pour calibrer, relever sur un exemplaire identifié les réponses en amplitude et phase à plusieurs positions, les combinaisons de filtres et la résonance avec cavaliers documentés. Mesurer chaque côté du fondu et le niveau casque séparément. Répéter à plusieurs niveaux avant d’attribuer une coloration au matériel.
+
+## Origine des choix et portée des essais
+
+Nous avons cherché à nous rapprocher du fonctionnement de la Xone:92 pour faciliter le passage du mixage externe à une console logicielle. Le [manuel Allen & Heath AP5345](https://cdn.algam.net/pub/collections/documents_AE/ALLEN/Manuel%20Xone92.pdf) décrit les commandes. Les [notes techniques de Quadro Mixer](https://github.com/lukasvanek/quadro-mixer/blob/85e04232fe27b1a0e46f9b9bb1925af3213146b5/docs/09-research-xone-internals.md) donnent une seconde lecture du circuit. La référence AP5296 y est citée indirectement. Nous n’avons pas vérifié ce schéma de maintenance sur l’original.
+
+| Repère du manuel | Ce que le logiciel reprend | Ce qui reste à mesurer sur la console |
+| --- | --- | --- |
+| p. 22 | Quatre bandes, largeur variable des médiums et coupure en bout de course | Largeur pour chaque position, phase et interaction entre bandes |
+| p. 23 | Affectation X/Y et −4 dB au centre de la courbe progressive | Course complète et profil rapide |
+| p. 25–26 et 40 | Combinaisons de filtres et modulation | Résonance, saturation, plage du balayage et effet des cavaliers |
+| p. 37 | Séparation du mix et de la préécoute | Niveaux du circuit casque et points de prélèvement réellement câblés par chaque hôte |
+
+### Mesures complémentaires du LFO
+
+Le test de reconstruction à trois poids égaux masque le mouvement de la coupure. Pour l’observer, écouter le passe-bas seul. Dans le banc de rendu, injecter un sinus de 1 kHz à −20 dB crête, avec centerHz à 1 000, filterQ à 0,707 et cycleHz à 2. Mesurer le gain RMS par rapport à l’entrée sur 480 échantillons à 48 kHz autour de chaque instant indiqué. Ces mesures ponctuelles complètent les 14 contrôles automatisés.
+
+| sweepOct | 125 ms | 375 ms | 625 ms | 875 ms |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | −3,01 dB | −3,01 dB | −3,01 dB | −3,01 dB |
+| 1 | −0,26 dB | −12,31 dB | −0,26 dB | −12,31 dB |
+| 3 | 0,00 dB | −36,12 dB | 0,00 dB | −36,12 dB |
+
+Les deux cycles montrent la répétition du balayage dans le calcul numérique. La correspondance avec le balayage analogique reste inconnue.
