@@ -11,8 +11,13 @@ A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox
 | SuperCollider | Hard Clip, Compressor, Expander | Peak clipping and dynamics around the threshold |
 | SuperDirt concepts | Tremolo, Three Formants | Rhythmic attenuation and three weighted resonances |
 | Faust | Cubic Drive | Soft saturation with a peak magnitude of 2/3 |
+| SuperCollider | Delay, Reverb, Stereo Width | Echo build-up, tail length and side level |
+| SuperCollider | Chorus, Phaser, Auto Pan, Frequency Shifter | Modulation depth, notches and inharmonic shifts |
+| SuperCollider | Gate, De-esser, Resonz | Threshold behaviour, sibilance reduction and narrow resonance |
 
 [DJ processors](DJ.md) • four-band EQ, multimode filter with LFO, crossfader and headphone branch gains. Digital approximations with documented limits.
+
+[Library complements](EFFETS.md) • delay, reverb, chorus, phaser, auto-pan, gate, de-esser, frequency shifter, resonant band-pass and stereo width. One sheet per effect, in French, with called functions, value origins, SuperCollider constraints, design choices and limits.
 
 Start at low volume. GFX filters retain their +3 or +6 dB defaults. Resonance can produce large peaks. Keep cutoff below half the sample rate. The gain floor is −120 dB because both hosts need finite bounds. GFX frequencies use physical Hz and the native host sliders. Sleet DC caps the coefficient below one. Shaper exposes the active range of the original clamp.
 
@@ -47,6 +52,8 @@ The first command checks the data. The second compiles graphs at widths 1, 2 and
 SC-DSP adaptations are distributed under [GPLv3](LICENSE). Thanks to Fredrik Olofsson (GFX 0.3.7, GPL as declared in GFX.quark) and Mads Kjeldgaard (Sleet 0.04, GPLv3). Each catalogue entry links to the original code. The adaptations extract DSP expressions, rename arguments, expand local calculations and document controls. No GUI or Quark installation is required.
 
 Version 1.1.0 adds nine effects built with standard SuperCollider UGens. Tremolo and Three Formants are independent implementations inspired by the ideas behind SuperDirt’s dirt_tremolo and dirt_vowel (GPLv2). Three Formants uses three adjustable filters. Cubic Drive adapts Julius O. Smith III’s Faust ef.cubicnl with zero bias and linear input gain. Its [STK licence](STK-4.3.0.md) accompanies the catalogue. No additional plugins are required.
+
+Version 1.3.0 adds ten effects built with core SuperCollider UGens only. Each one also translates with FaustCollision for portable builds. Chorus and Auto Pan offset their oscillator phase per channel. Stereo Width reads the mean of all channels. The others process each channel identically.
 
 ## Compare the two audio paths
 
