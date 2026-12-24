@@ -22,13 +22,13 @@ Ces modèles linéaires couvrent l’égalisation uniquement. Ils ne modélisent
 
 ## Dans SCMixer et le portable
 
-Le catalogue (version 1.4.0) reprend les cinq profils sous les identifiants `scmixer.mixwarmchannel`, `scmixer.mixwarmmaster`, `scmixer.mixorbitmanual`, `scmixer.mixorbitweb` et `scmixer.mixcr1604`. Ils deviennent des traitements de couloir dans SCMixer et passent, comme les autres entrées, par FaustCollision pour un module autonome. Les réglages gardent les plages des sources Faust : `bassDb`, `midDb`, `trebleDb`, `hpHz`, `lpHz` et `levelDb`, ce dernier pour la sortie.
+Le catalogue (version 1.4.1) reprend les cinq profils sous les identifiants `scmixer.mixwarmchannel`, `scmixer.mixwarmmaster`, `scmixer.mixorbitmanual`, `scmixer.mixorbitweb` et `scmixer.mixcr1604`. Ils deviennent des traitements de couloir dans SCMixer et passent, comme les autres entrées, par FaustCollision pour un module autonome. Les réglages gardent les plages des sources Faust : `bassDb`, `midDb`, `trebleDb`, `hpHz`, `lpHz` et `levelDb`, ce dernier pour la sortie.
 
 Les expressions utilisent les filtres B de SuperCollider (formules RBJ, transformation bilinéaire avec préaccentuation). Les filtres SVF de Faust donnent la même fonction de transfert pour ces réglages. À 48 kHz, sur 210 points (sept fréquences, six réglages, cinq profils), l’écart maximal mesuré entre le rendu NRT et le Faust compilé est de 0,043 dB. `python3 tests/mix3_render.py` vérifie 22 de ces points à 0,15 dB près.
 
 Différences avec les fichiers Faust :
 
-- **Lissage** : Faust lisse les gains et les fréquences sur 12 ms. Le catalogue applique les réglages sans lissage, comme les autres entrées. Un balayage rapide peut produire des clics.
+- **Lissage** : comme Faust, les gains, les fréquences (en logarithme) et les fondus de contournement suivent un lissage du premier ordre de 12 ms de constante de temps : `LagUD.kr(…, 0.0828931, 0.0828931)`, soit 12 ms × ln(1000). Il tourne à la cadence de contrôle, une fois par bloc : les filtres gardent ainsi leurs coefficients de bloc au lieu de les recalculer à chaque échantillon. Après un saut de réglage, l’enveloppe suit celle de Faust à 0,1 dB près pour les gains et le niveau, et à 0,7 dB près pendant un balayage rapide du passe-haut.
 - **Positions extrêmes** : à HP 15 Hz ou LP 20 000 Hz, le filtre est contourné par un fondu immédiat au lieu d’un fondu de 12 ms. Le fondu porte sur le dernier hertz de la course.
 - **Fréquence maximale** : Faust borne les fréquences à 0,45 fois la fréquence d’échantillonnage. Le catalogue ne connaît pas cette fréquence : à 44,1 kHz, un passe-bas réglé entre 19 845 et 20 000 Hz reste à sa valeur.
 - **Coupure des branches** : à −60 dB, la branche est coupée. Le passage se fait sur le dernier dixième de décibel.

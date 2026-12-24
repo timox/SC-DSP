@@ -57,7 +57,7 @@ Version 1.1.0 adds nine effects built with standard SuperCollider UGens. Tremolo
 
 Version 1.3.0 adds ten effects built with core SuperCollider UGens only. Each one also translates with FaustCollision for portable builds. Chorus and Auto Pan offset their oscillator phase per channel. Stereo Width reads the mean of all channels. The others process each channel identically.
 
-Version 1.4.0 adds the five Mix 3 EQs as catalogue entries, rewritten with SuperCollider B-filters. Their responses match the Faust sources within 0.05 dB (`python3 tests/mix3_render.py`). Like the other entries, they translate with FaustCollision for portable builds.
+Version 1.4.0 adds the five Mix 3 EQs as catalogue entries, rewritten with SuperCollider B-filters. Their responses match the Faust sources within 0.05 dB (`python3 tests/mix3_render.py`). Like the other entries, they translate with FaustCollision for portable builds. Version 1.4.1 adds the 12 ms smoothing of the Faust sources to their gains, frequencies and bypass fades, with `LagUD.kr` at control rate (SCMixer accepts `LagUD.kr` from the same release).
 
 ## Compare the two audio paths
 
