@@ -1,5 +1,9 @@
 # SC-DSP
 
+[Browse the 41 effects in version 1.4.1](https://timox.github.io/sc-dsp/) · [Compare the five Mix 3 EQs](https://timox.github.io/sc-dsp/#mix3)
+
+[SCMixer 0.2.44](https://github.com/timox/SCMixer/releases/tag/v0.2.44-windows-linux) ships this catalogue. SC-VST integrates it in development builds. The public SC-VST 1.2.4 installers predate the shared presets.
+
 A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox/SCMixer) and [SC-VST](https://github.com/timox/SC-VST). The two hosts build their own SynthDefs from the same [catalogue](catalog.json). Each application bundles a reviewed snapshot and works offline.
 
 | Origin | Effects | What to listen for |
