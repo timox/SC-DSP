@@ -20,6 +20,36 @@ Chaque fichier .dsp est autonome avec la bibliothèque standard Faust. Ouvre-le 
 
 Ces modèles linéaires couvrent l’égalisation uniquement. Ils ne modélisent ni saturation analogique, ni synthèse subharmonique, ni sommation de console.
 
+## Dans SCMixer et le portable
+
+Le catalogue (version 1.4.0) reprend les cinq profils sous les identifiants `scmixer.mixwarmchannel`, `scmixer.mixwarmmaster`, `scmixer.mixorbitmanual`, `scmixer.mixorbitweb` et `scmixer.mixcr1604`. Ils deviennent des traitements de couloir dans SCMixer et passent, comme les autres entrées, par FaustCollision pour un module autonome. Les réglages gardent les plages des sources Faust : `bassDb`, `midDb`, `trebleDb`, `hpHz`, `lpHz` et `levelDb`, ce dernier pour la sortie.
+
+Les expressions utilisent les filtres B de SuperCollider (formules RBJ, transformation bilinéaire avec préaccentuation). Les filtres SVF de Faust donnent la même fonction de transfert pour ces réglages. À 48 kHz, sur 210 points (sept fréquences, six réglages, cinq profils), l’écart maximal mesuré entre le rendu NRT et le Faust compilé est de 0,043 dB. `python3 tests/mix3_render.py` vérifie 22 de ces points à 0,15 dB près.
+
+Différences avec les fichiers Faust :
+
+- **Lissage** : Faust lisse les gains et les fréquences sur 12 ms. Le catalogue applique les réglages sans lissage, comme les autres entrées. Un balayage rapide peut produire des clics.
+- **Positions extrêmes** : à HP 15 Hz ou LP 20 000 Hz, le filtre est contourné par un fondu immédiat au lieu d’un fondu de 12 ms. Le fondu porte sur le dernier hertz de la course.
+- **Fréquence maximale** : Faust borne les fréquences à 0,45 fois la fréquence d’échantillonnage. Le catalogue ne connaît pas cette fréquence : à 44,1 kHz, un passe-bas réglé entre 19 845 et 20 000 Hz reste à sa valeur.
+- **Coupure des branches** : à −60 dB, la branche est coupée. Le passage se fait sur le dernier dixième de décibel.
+- **Coût** : sans élimination des sous-expressions communes, une expression du catalogue duplique les filtres d’entrée, soit 18 filtres du second ordre par canal pour un profil LR2 (Faust : 8). Le portable passe par Faust, qui élimine ces doublons.
+
+### WarmChannel
+
+Grave sous 200 Hz, médium jusqu’à 6,8 kHz, aigu au-dessus. Séparation LR2 avec branche haute inversée et phase du grave alignée sur 6,8 kHz. Minima −30, −25 et −30 dB, sans coupure totale.
+
+### WarmMaster
+
+Séparation LR4 à 300 Hz et 4 kHz. Le grave passe par un passe-tout du second ordre à 4 kHz (Q 0,707), comme `fi.crossover3LR4`. −60 dB coupe la branche.
+
+### OrbitManual et OrbitWeb
+
+Même structure que WarmChannel, avec des séparations à 200 Hz et 2 kHz (OrbitManual) ou 110 Hz et 3 kHz (OrbitWeb). +6 dB au maximum, −60 dB coupe la branche.
+
+### CR1604
+
+Plateau grave à 80 Hz (pente 1, soit Q 0,707), cloche à 2,5 kHz de Q 1, plateau aigu à 12 kHz. ±15 dB.
+
 ## Crédits
 
 Les modules WebAssembly intégrés à Ecoute.html proviennent des cinq sources Faust de ce dossier. Ils utilisent les filtres SVF d’Oleg Nesterov (© 2020) et les séparateurs LR4 de Dario Sanfilippo (© 2022), sous [licence STK 4.3](../STK-4.3.0.md), ainsi que maths.lib de GRAME (LGPL 2.1 ou ultérieure avec exception Faust).

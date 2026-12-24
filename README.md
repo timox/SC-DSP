@@ -17,7 +17,7 @@ A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox
 
 [DJ processors](DJ.md) • four-band EQ, multimode filter with LFO, crossfader and headphone branch gains. Digital approximations with documented limits.
 
-[Mix 3](Mix3/) • Five standalone Faust stereo EQs with independent high-pass and low-pass filters. Download [Ecoute.html](Mix3/Ecoute.html) and open it locally to audition the profiles. These Faust files are separate from the SuperCollider catalogue.
+[Mix 3](Mix3/) • Five stereo EQs with independent high-pass and low-pass filters, as standalone Faust files and as catalogue entries (`scmixer.mix*`) for SCMixer lanes and portable builds. Download [Ecoute.html](Mix3/Ecoute.html) and open it locally to audition the profiles.
 
 [Library complements](EFFETS.md) • delay, reverb, chorus, phaser, auto-pan, gate, de-esser, frequency shifter, resonant band-pass and stereo width. One sheet per effect, in French, with called functions, value origins, SuperCollider constraints, design choices and limits.
 
@@ -56,6 +56,8 @@ SC-DSP adaptations are distributed under [GPLv3](LICENSE). Thanks to Fredrik Olo
 Version 1.1.0 adds nine effects built with standard SuperCollider UGens. Tremolo and Three Formants are independent implementations inspired by the ideas behind SuperDirt’s dirt_tremolo and dirt_vowel (GPLv2). Three Formants uses three adjustable filters. Cubic Drive adapts Julius O. Smith III’s Faust ef.cubicnl with zero bias and linear input gain. Its [STK licence](STK-4.3.0.md) accompanies the catalogue. No additional plugins are required.
 
 Version 1.3.0 adds ten effects built with core SuperCollider UGens only. Each one also translates with FaustCollision for portable builds. Chorus and Auto Pan offset their oscillator phase per channel. Stereo Width reads the mean of all channels. The others process each channel identically.
+
+Version 1.4.0 adds the five Mix 3 EQs as catalogue entries, rewritten with SuperCollider B-filters. Their responses match the Faust sources within 0.05 dB (`python3 tests/mix3_render.py`). Like the other entries, they translate with FaustCollision for portable builds.
 
 ## Compare the two audio paths
 
