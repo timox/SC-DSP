@@ -26,7 +26,7 @@ let p,v,ctx,node,source,buffer,original=false,frame;
 function select(){
  let i=$('models').selectedIndex;
  p=Object.values(bank)[i];
- $('desc').textContent=['200 Hz / 6,8 kHz · 12 dB/oct','300 Hz / 4 kHz · 24 dB/oct','200 Hz / 2 kHz · coupure totale à −60 dB','110 Hz / 3 kHz · coupure totale à −60 dB','80 Hz / 2,5 kHz / 12 kHz · ±15 dB'][i];
+ $('desc').textContent=['200 Hz / 6.8 kHz · 12 dB/oct','300 Hz / 4 kHz · 24 dB/oct','200 Hz / 2 kHz · coupure totale à −60 dB','110 Hz / 3 kHz · coupure totale à −60 dB','80 Hz / 2.5 kHz / 12 kHz · ±15 dB'][i];
  preset(15,20000);
 }
 function preset(h,l){

@@ -22,6 +22,9 @@ def validate():
         expr = fx['expression']
         assert re.fullmatch(r'[a-zA-Z0-9 .,()+*/-]+', expr) and 'input' in expr
         params = fx['parameters']
+        # Decimal point everywhere: hosts show these texts as they are.
+        for text in [fx['description']] + [p['help'] for p in params]:
+            assert not re.search(r'\d,\d', text), f"{fx['id']}: decimal comma in {text!r}"
         assert 1 <= len(params) <= 16 and len({p['name'] for p in params}) == len(params)
         for p in params:
             assert re.fullmatch('[a-z][a-zA-Z0-9]*', p['name']) and p['name'] != 'input'

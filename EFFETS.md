@@ -12,21 +12,21 @@ Calculs originaux sous GPL-3.0, écrits avec les seuls UGens du cœur de SuperCo
 
 ## Delay
 
-**Fonctions** • `CombL.ar(in: input, maxdelaytime: 2, delaytime: delaySec, decaytime: delaySec × −6,90775528 / ln(max(feedback, 0,000001)))`. `mul` et `add` gardent leurs valeurs par défaut, 1 et 0.
+**Fonctions** • `CombL.ar(in: input, maxdelaytime: 2, delaytime: delaySec, decaytime: delaySec × −6.90775528 / ln(max(feedback, 0.000001)))`. `mul` et `add` gardent leurs valeurs par défaut, 1 et 0.
 
-**Provenance** • CombL applique à chaque passage le gain 0,001^(delaytime / decaytime) : decaytime est la durée d’une chute de 60 dB. Avec −6,90775528 = ln(0,001), ce gain vaut exactement `feedback`. La sortie de CombL ne contient pas le signal direct, que `mix` réintroduit.
+**Provenance** • CombL applique à chaque passage le gain 0.001^(delaytime / decaytime) : decaytime est la durée d’une chute de 60 dB. Avec −6.90775528 = ln(0.001), ce gain vaut exactement `feedback`. La sortie de CombL ne contient pas le signal direct, que `mix` réintroduit.
 
-**Effet** • Répétitions espacées de `delaySec`, chacune multipliée par `feedback`. À `feedback` 0, un seul écho. En régime établi, les fréquences multiples de 1 / delaySec montent jusqu’à 1 / (1 − feedback) : +26 dB à 0,95.
+**Effet** • Répétitions espacées de `delaySec`, chacune multipliée par `feedback`. À `feedback` 0, un seul écho. En régime établi, les fréquences multiples de 1 / delaySec montent jusqu’à 1 / (1 − feedback) : +26 dB à 0.95.
 
 **Contraintes SuperCollider** • `maxdelaytime` dimensionne le tampon à la construction. FaustCollision l’exige constant. Le logarithme de zéro est infini.
 
-**Choix du DSP** • Tampon de 2 s, égal au maximum de `delaySec`. Plancher de `feedback` à 0,000001, soit −120 dB par passage, pour éviter ln(0). Ce plancher reprend le minimum fini du catalogue. Retour borné à 0,95. Interpolation linéaire, moins coûteuse que CombC.
+**Choix du DSP** • Tampon de 2 s, égal au maximum de `delaySec`. Plancher de `feedback` à 0.000001, soit −120 dB par passage, pour éviter ln(0). Ce plancher reprend le minimum fini du catalogue. Retour borné à 0.95. Interpolation linéaire, moins coûteuse que CombC.
 
-**Limites** • Même retard sur tous les canaux : ni ping-pong, ni décalage gauche/droite. Pas de synchronisation au tempo, pas de filtre dans la boucle. Un changement de `delaySec` en cours de lecture glisse en hauteur. Avec un retard fractionnaire, l’interpolation linéaire atténue un peu les aigus. Le banc de FaustCollision relève une queue continue de 0,0025 une seconde après un échelon continu de 0,5 : ce sont les échos de l’échelon, présents aussi dans scsynth.
+**Limites** • Même retard sur tous les canaux : ni ping-pong, ni décalage gauche/droite. Pas de synchronisation au tempo, pas de filtre dans la boucle. Un changement de `delaySec` en cours de lecture glisse en hauteur. Avec un retard fractionnaire, l’interpolation linéaire atténue un peu les aigus. Le banc de FaustCollision relève une queue continue de 0.0025 une seconde après un échelon continu de 0.5 : ce sont les échos de l’échelon, présents aussi dans scsynth.
 
 ## Reverb
 
-**Fonctions** • `FreeVerb.ar(in: input, mix: mix, room: room, damp: damp)`. Valeurs initiales 0,33, 0,5 et 0,5, celles de la classe FreeVerb.
+**Fonctions** • `FreeVerb.ar(in: input, mix: mix, room: room, damp: damp)`. Valeurs initiales 0.33, 0.5 et 0.5, celles de la classe FreeVerb.
 
 **Effet** • Huit filtres en peigne à retour passe-bas puis quatre passe-tout, sur chaque canal. `mix` est le fondu interne de FreeVerb, `room` allonge la queue, `damp` amortit les aigus du retour.
 
@@ -38,9 +38,9 @@ Calculs originaux sous GPL-3.0, écrits avec les seuls UGens du cœur de SuperCo
 
 ## Chorus
 
-**Fonctions** • `DelayC.ar(in: input, maxdelaytime: 0.05, delaytime: (baseMs + modulation) × 0,001)`. Modulation : `SinOsc.ar(freq: rateHz, phase: phase par canal, mul: depthMs)`, `add` 0 par défaut.
+**Fonctions** • `DelayC.ar(in: input, maxdelaytime: 0.05, delaytime: (baseMs + modulation) × 0.001)`. Modulation : `SinOsc.ar(freq: rateHz, phase: phase par canal, mul: depthMs)`, `add` 0 par défaut.
 
-**Effet** • Une voix retardée entre baseMs − depthMs et baseMs + depthMs, mêlée au signal direct. En stéréo, les deux modulations sont en opposition. Avec `depthMs` 0, simple retard fixe : à `mix` 0,5, filtre en peigne.
+**Effet** • Une voix retardée entre baseMs − depthMs et baseMs + depthMs, mêlée au signal direct. En stéréo, les deux modulations sont en opposition. Avec `depthMs` 0, simple retard fixe : à `mix` 0.5, filtre en peigne.
 
 **Contraintes SuperCollider** • `maxdelaytime` est fixé à la construction et doit rester constant pour FaustCollision.
 
@@ -56,13 +56,13 @@ Calculs originaux sous GPL-3.0, écrits avec les seuls UGens du cœur de SuperCo
 
 **Contraintes SuperCollider** • L’aide de BAllPass met en garde contre les fréquences proches de 0. Avec `freq` au débit audio et `rq` au débit de contrôle, SuperCollider lit la fréquence en début de bloc et interpole les coefficients sur le bloc.
 
-**Choix du DSP** • Bornes de F à 30 Hz et 15 kHz, sous la moitié de 44,1 kHz avec une marge. Trois étages. Balayage exponentiel en octaves, comme le DJ VCF.
+**Choix du DSP** • Bornes de F à 30 Hz et 15 kHz, sous la moitié de 44.1 kHz avec une marge. Trois étages. Balayage exponentiel en octaves, comme le DJ VCF.
 
 **Limites** • Pas de retour, donc pas de résonance réglable autour des creux. Le même balayage sur tous les canaux. Aux grandes excursions, F reste collée aux bornes pendant une partie du cycle.
 
 ## Auto Pan
 
-**Fonctions** • `input × SinOsc.ar(freq: rateHz, phase: phase par canal + 1,57079633, mul: depth × 0,5, add: 1 − depth × 0,5)`.
+**Fonctions** • `input × SinOsc.ar(freq: rateHz, phase: phase par canal + 1.57079633, mul: depth × 0.5, add: 1 − depth × 0.5)`.
 
 **Effet** • Le gain de chaque canal oscille entre 1 − depth et 1. Le premier canal part du maximum, comme le Tremolo. En stéréo, les deux gains sont en opposition et leur somme reste constante : un son présent sur les deux canaux se déplace sans variation de niveau global.
 
@@ -80,9 +80,9 @@ Calculs originaux sous GPL-3.0, écrits avec les seuls UGens du cœur de SuperCo
 
 **Contraintes SuperCollider** • Amplitude et LagUD expriment leurs temps comme des convergences à 60 dB. Sans opérateur de comparaison dans le catalogue, le seuil passe par `sign`.
 
-**Choix du DSP** • Détecteur aux temps fixes de 1 ms et 100 ms. 100 ms limite la chute du détecteur entre deux crêtes d’une basse : 7,5 dB par demi-période à 40 Hz. Plancher −120 dB, minimum fini du catalogue.
+**Choix du DSP** • Détecteur aux temps fixes de 1 ms et 100 ms. 100 ms limite la chute du détecteur entre deux crêtes d’une basse : 7.5 dB par demi-période à 40 Hz. Plancher −120 dB, minimum fini du catalogue.
 
-**Limites** • Ni hystérésis, ni maintien, ni filtre de détection. Un niveau proche du seuil, ou une basse à moins de 7,5 dB au-dessus, peut ouvrir et fermer la porte à répétition. Chaque canal a sa propre détection : en stéréo, l’image peut basculer quand un seul canal franchit le seuil.
+**Limites** • Ni hystérésis, ni maintien, ni filtre de détection. Un niveau proche du seuil, ou une basse à moins de 7.5 dB au-dessus, peut ouvrir et fermer la porte à répétition. Chaque canal a sa propre détection : en stéréo, l’image peut basculer quand un seul canal franchit le seuil.
 
 ## De-esser
 
@@ -108,7 +108,7 @@ Calculs originaux sous GPL-3.0, écrits avec les seuls UGens du cœur de SuperCo
 
 **Choix du DSP** • Décalage limité à ±2 000 Hz. Valeurs initiales 0 Hz et `mix` 1 : la sortie a l’amplitude de l’entrée.
 
-**Limites** • À `mix` intermédiaire, le signal direct et la branche de Hilbert interfèrent, même sans décalage. Mesuré à 0 Hz et `mix` 0,5 : −0,7 dB à 50 Hz, −5,7 dB à 200 Hz, −0,6 dB à 1 kHz, −12,5 dB à 5 kHz, −1,9 dB à 15 kHz. Les composantes déplacées sous 0 Hz se replient.
+**Limites** • À `mix` intermédiaire, le signal direct et la branche de Hilbert interfèrent, même sans décalage. Mesuré à 0 Hz et `mix` 0.5 : −0.7 dB à 50 Hz, −5.7 dB à 200 Hz, −0.6 dB à 1 kHz, −12.5 dB à 5 kHz, −1.9 dB à 15 kHz. Les composantes déplacées sous 0 Hz se replient.
 
 ## Resonz
 
@@ -118,9 +118,9 @@ Calculs originaux sous GPL-3.0, écrits avec les seuls UGens du cœur de SuperCo
 
 **Contraintes SuperCollider** • L’aide de Resonz met en garde contre les fréquences proches de 0. La fréquence doit rester sous Nyquist.
 
-**Choix du DSP** • Plage 20 Hz–20 kHz, comme les filtres GFX. `bwr` de 0,01 à 2.
+**Choix du DSP** • Plage 20 Hz–20 kHz, comme les filtres GFX. `bwr` de 0.01 à 2.
 
-**Limites** • FaustCollision calcule les coefficients en simple précision, scsynth en double. Au grave avec une bande étroite, l’écart de forme d’onde dépasse la tolérance de 2 % de FaustCollision : 2,6 % à 20 Hz et `bwr` 0,1, et des écarts du même ordre à 25, 30 et 50 Hz avec `bwr` 0,01. À 1 kHz, l’écart reste sous 0,02 %. Les crêtes peuvent dépasser le niveau d’entrée quand `levelDb` compense une bande étroite.
+**Limites** • FaustCollision calcule les coefficients en simple précision, scsynth en double. Au grave avec une bande étroite, l’écart de forme d’onde dépasse la tolérance de 2 % de FaustCollision : 2.6 % à 20 Hz et `bwr` 0.1, et des écarts du même ordre à 25, 30 et 50 Hz avec `bwr` 0.01. À 1 kHz, l’écart reste sous 0.02 %. Les crêtes peuvent dépasser le niveau d’entrée quand `levelDb` compense une bande étroite.
 
 ## Stereo Width
 
@@ -136,17 +136,17 @@ Calculs originaux sous GPL-3.0, écrits avec les seuls UGens du cœur de SuperCo
 
 ## Vérification
 
-Sur un catalogue relu, avec sclang et scsynth dans PATH, lancer `python3 tests/bibliotheque_render.py`. Le rendu NRT utilise des sinus à −20 dB crête, 48 kHz, WAV 24 bits, sur un ou deux canaux. Chaque point compare le niveau RMS mesuré à un calcul. La tolérance est de 0,15 dB, comme pour les traitements DJ. Les annulations attendues acceptent toute valeur sous −60 dB. Deux exceptions : 0,6 dB pour la réduction du De-esser, où le suiveur de Compander ondule sur un sinus, et 0,5 dB pour le Resonz hors résonance, comparé au prototype analogique.
+Sur un catalogue relu, avec sclang et scsynth dans PATH, lancer `python3 tests/bibliotheque_render.py`. Le rendu NRT utilise des sinus à −20 dB crête, 48 kHz, WAV 24 bits, sur un ou deux canaux. Chaque point compare le niveau RMS mesuré à un calcul. La tolérance est de 0.15 dB, comme pour les traitements DJ. Les annulations attendues acceptent toute valeur sous −60 dB. Deux exceptions : 0.6 dB pour la réduction du De-esser, où le suiveur de Compander ondule sur un sinus, et 0.5 dB pour le Resonz hors résonance, comparé au prototype analogique.
 
 | Effet | Point de contrôle | Calcul |
 | --- | --- | --- |
-| Delay | Retard de 1 ms, demi-période à 500 Hz, `mix` 0,5 | Annulation |
-| Chorus | Retard fixe de 5 ms, demi-période à 100 Hz, `mix` 0,5 | Annulation |
-| Phaser | F = 1 kHz, `depthOct` 0, `mix` 0,5 | Retard de 540° à F, annulation |
-| Auto Pan | Profondeur 1, un cycle entier dans la fenêtre | Chaque canal −4,26 dB, somme constante −6,02 dB |
+| Delay | Retard de 1 ms, demi-période à 500 Hz, `mix` 0.5 | Annulation |
+| Chorus | Retard fixe de 5 ms, demi-période à 100 Hz, `mix` 0.5 | Annulation |
+| Phaser | F = 1 kHz, `depthOct` 0, `mix` 0.5 | Retard de 540° à F, annulation |
+| Auto Pan | Profondeur 1, un cycle entier dans la fenêtre | Chaque canal −4.26 dB, somme constante −6.02 dB |
 | Gate | Seuil −10 dB, plancher −40 dB, sinus à −20 dB | −40 dB |
-| De-esser | 10 kHz, séparation 6 kHz, `ratio` 20, seuil −30 et −40 dB | −7,7 et −14,4 dB |
-| Resonz | 4 kHz pour un centre à 1 kHz, `bwr` 0,1 | −31,5 dB |
+| De-esser | 10 kHz, séparation 6 kHz, `ratio` 20, seuil −30 et −40 dB | −7.7 et −14.4 dB |
+| Resonz | 4 kHz pour un centre à 1 kHz, `bwr` 0.1 | −31.5 dB |
 | Stereo Width | G et D opposés, largeur 0 | Annulation |
 
 La compilation mono, stéréo et trois canaux se vérifie séparément avec `python3 test_catalog.py --sclang sclang`.
