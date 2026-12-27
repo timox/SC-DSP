@@ -58,6 +58,42 @@ def faust_snapshot():
     return dict(schema=1, effects=entries)
 
 
+def mixer_snapshot(current):
+    """Refresh upstream entries without changing SCMixer-owned admissions or DSP."""
+    previous = current['effects'] if current is not None else []
+    for key in ('id', 'uuid', 'name'):
+        if len({fx[key] for fx in previous}) != len(previous):
+            raise ValueError(f'Duplicate {key} in SCMixer snapshot')
+
+    def mixer_owned(fx):
+        source = fx['source']
+        return source == 'SCMixer' or source.startswith('SCMixer · ')
+
+    local = [fx for fx in previous if mixer_owned(fx)]
+    upstream = {fx['id']: fx for fx in previous if not mixer_owned(fx)}
+    merged = []
+    for fx in effects:
+        old = upstream.get(fx['id'])
+        if old is not None and old['uuid'] != fx['uuid']:
+            raise ValueError(f"Changed UUID for {fx['id']}")
+        entry = dict(fx)
+        if old is not None and 'vst3' in old:
+            if type(old['vst3']) is not bool:
+                raise ValueError(f"Invalid VST3 admission for {fx['id']}")
+            # Keep the host's explicit admission in its existing canonical position.
+            entry = {}
+            for key, value in fx.items():
+                entry[key] = value
+                if key == 'category':
+                    entry['vst3'] = old['vst3']
+        merged.append(entry)
+    merged.extend(local)
+    for key in ('id', 'uuid', 'name'):
+        if len({fx[key] for fx in merged}) != len(merged):
+            raise ValueError(f'Upstream/SCMixer collision on {key}')
+    return dict(version=catalog['version'], effects=merged)
+
+
 def function(fx):
     params = fx['parameters']
     header = ''.join("// @range {name} {min} {max}\n".format(**p) for p in params)
@@ -94,7 +130,10 @@ def main():
         else:
             file.write_text(text, encoding='utf-8')
     if args.mixer:
-        emit(args.mixer/'engine/src/contract/sc-dsp.json', json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')
+        snapshot = args.mixer/'engine/src/contract/sc-dsp.json'
+        current = json.loads(snapshot.read_text(encoding='utf-8')) if snapshot.exists() else None
+        mixer = mixer_snapshot(current)
+        emit(snapshot, json.dumps(mixer,ensure_ascii=False,indent=2)+'\n')
         emit(args.mixer/'engine/src/contract/faust-dsp.json', json.dumps(native,ensure_ascii=False,indent=2)+'\n')
     if args.vst:
         emit(args.vst/'dsp/ScDsp.inc', '\n'.join(cpp())+'\n')
