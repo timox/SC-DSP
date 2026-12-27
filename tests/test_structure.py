@@ -108,6 +108,24 @@ class ContributionTest(unittest.TestCase):
                 self.assertFalse(self.vst.exists())
                 self.assertFalse(self.faust.exists())
 
+    def test_refresh_preserves_foreign_native_admissions(self):
+        self.assertEqual(self.sync().returncode, 0)
+        snapshot = json.loads(self.faust.read_text())
+        low = snapshot['effects'][0]
+        foreign = dict(id='scvst.acid01', name='Acid fixture',
+                       provenance=dict(repository='timox/SC-VST'))
+        snapshot['effects'].append(foreign)
+        self.faust.write_text(json.dumps(snapshot))
+        self.assertEqual(self.sync().returncode, 0)
+        self.assertEqual(json.loads(self.faust.read_text())['effects'], [low, foreign])
+        self.assertEqual(self.sync('--check').returncode, 0)
+        for key in ('id', 'name'):
+            snapshot['effects'][-1] = {**foreign, key: low[key]}
+            self.faust.write_text(json.dumps(snapshot))
+            before = [file.read_bytes() for file in (self.mixer, self.vst, self.faust)]
+            self.assertNotEqual(self.sync().returncode, 0)
+            self.assertEqual([file.read_bytes() for file in (self.mixer, self.vst, self.faust)], before)
+
     def test_stale_faust_metadata(self):
         source = self.root / 'LowEnd/LowEnd.dsp'
         source.write_text(source.read_text() + '\n')
