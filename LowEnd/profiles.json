@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "law": "LowEnd/1",
+  "method": "deterministic grid search; synthetic signals only",
+  "fit_sample_rate": 48000,
+  "fit_frequency_hz": 55,
+  "profiles": {
+    "Tight Kick": {
+      "parameters": {
+        "Crossover": 120,
+        "Punch": 3,
+        "Sustain": -3,
+        "Threshold": -12,
+        "Ratio": 2,
+        "Detector attack": 45,
+        "Detector release": 120,
+        "Mix": 100
+      },
+      "target_db": [
+        3,
+        -2,
+        -4
+      ],
+      "measured_db": [
+        2.175,
+        -2.143,
+        -4.02
+      ],
+      "rmse_db": 0.483
+    },
+    "Deep Bass": {
+      "parameters": {
+        "Crossover": 100,
+        "Punch": 0,
+        "Sustain": 4,
+        "Threshold": -12,
+        "Ratio": 4,
+        "Detector attack": 65,
+        "Detector release": 180,
+        "Mix": 100
+      },
+      "target_db": [
+        0,
+        3,
+        0
+      ],
+      "measured_db": [
+        0.228,
+        3.292,
+        0.712
+      ],
+      "rmse_db": 0.463
+    },
+    "Acid": {
+      "parameters": {
+        "Crossover": 180,
+        "Punch": 3,
+        "Sustain": 0,
+        "Threshold": -12,
+        "Ratio": 4,
+        "Detector attack": 25,
+        "Detector release": 85,
+        "Mix": 100
+      },
+      "target_db": [
+        2,
+        1,
+        -3
+      ],
+      "measured_db": [
+        1.997,
+        0.302,
+        -3.102
+      ],
+      "rmse_db": 0.407
+    },
+    "Punch & Sustain": {
+      "parameters": {
+        "Crossover": 140,
+        "Punch": 3,
+        "Sustain": 2,
+        "Threshold": -12,
+        "Ratio": 2,
+        "Detector attack": 65,
+        "Detector release": 150,
+        "Mix": 100
+      },
+      "target_db": [
+        4,
+        2,
+        0
+      ],
+      "measured_db": [
+        2.885,
+        2.093,
+        0.152
+      ],
+      "rmse_db": 0.652
+    },
+    "Clean Low End": {
+      "parameters": {
+        "Crossover": 120,
+        "Punch": 0,
+        "Sustain": 0,
+        "Threshold": -12,
+        "Ratio": 4,
+        "Detector attack": 45,
+        "Detector release": 120,
+        "Mix": 100
+      },
+      "target_db": [
+        0,
+        0,
+        -3
+      ],
+      "measured_db": [
+        0.0,
+        0.0,
+        -2.851
+      ],
+      "rmse_db": 0.086
+    },
+    "Warm Low End": {
+      "parameters": {
+        "Crossover": 150,
+        "Punch": 0,
+        "Sustain": 2,
+        "Threshold": -30,
+        "Ratio": 1,
+        "Detector attack": 80,
+        "Detector release": 200,
+        "Mix": 100
+      },
+      "target_db": [
+        0,
+        2,
+        1
+      ],
+      "measured_db": [
+        0.055,
+        1.728,
+        1.7
+      ],
+      "rmse_db": 0.435
+    }
+  }
+}

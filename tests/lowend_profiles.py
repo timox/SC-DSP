@@ -1,0 +1,153 @@
+"""Offline profile fit and regression checks against the actual Faust code."""
+import argparse
+import ctypes
+import itertools
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+FIELDS = ["Crossover", "Punch", "Sustain", "Threshold", "Ratio",
+          "Detector attack", "Detector release", "Mix"]
+# Target RMS changes in dB relative to the neutral crossover:
+# onset (40 ms), quiet continuous tone, loud continuous tone.
+TARGETS = {
+    "Tight Kick": (120, 45, 120, (3, -2, -4)),
+    "Deep Bass": (100, 65, 180, (0, 3, 0)),
+    "Acid": (180, 25, 85, (2, 1, -3)),
+    "Punch & Sustain": (140, 65, 150, (4, 2, 0)),
+    "Clean Low End": (120, 45, 120, (0, 0, -3)),
+    "Warm Low End": (150, 80, 200, (0, 2, 1)),
+}
+F32 = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
+
+
+def build(tmp):
+    faust = os.environ.get("FAUST", "faust")
+    flags = ["-I", os.environ["FAUST_LIBS"]] if "FAUST_LIBS" in os.environ else []
+    subprocess.run([faust, *flags, "-lang", "cpp", "-cn", "LowEnd",
+                    "-o", str(tmp/"generated.hpp"), str(ROOT/"LowEnd/LowEnd.dsp")], check=True)
+    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O2", "-shared",
+                    "-fPIC", "-I", str(tmp), "-I", os.environ.get("FAUST_INCLUDE", "/usr/include"),
+                    str(ROOT/"tests/lowend_render.cpp"), "-o", str(tmp/"render.so")], check=True)
+    lib = ctypes.CDLL(str(tmp/"render.so"))
+    lib.render.argtypes = [ctypes.c_int]*3 + [F32]*5
+    lib.render.restype = ctypes.c_int
+    return lib
+
+
+def render(lib, sr, p, left, right=None, block=64):
+    left = np.ascontiguousarray(left, dtype=np.float32)
+    right = left.copy() if right is None else np.ascontiguousarray(right, dtype=np.float32)
+    a, b = np.empty_like(left), np.empty_like(right)
+    assert lib.render(sr, len(left), block, np.array(p, np.float32), left, right, a, b) == 0
+    assert np.isfinite(a).all() and np.isfinite(b).all()
+    return a, b
+
+
+def corpus(sr, f):
+    t = np.arange(int(sr*1.6))/sr
+    x = np.sin(2*np.pi*f*t)
+    env = np.where(t < .2, 0, np.where(t < .4, .45*np.exp(-(t-.2)/.07),
+                   np.where(t < .95, .065, .55)))
+    return t, (x*env).astype(np.float32)
+
+
+def rms(x):
+    return np.sqrt(np.mean(np.square(x, dtype=np.float64)))
+
+
+def measurement(lib, sr, p, freq=55):
+    t, x = corpus(sr, freq)
+    neutral = [p[0],0,0,0,1,p[5],p[6],100]
+    ref, _ = render(lib, sr, neutral, x)
+    out, _ = render(lib, sr, p, x)
+    windows = [(0.21,0.25),(.82,.94),(1.45,1.59)]
+    return np.array([20*np.log10(rms(out[(t>=a)&(t<b)]) /
+                                 rms(ref[(t>=a)&(t<b)])) for a,b in windows])
+
+
+def fit(lib):
+    results = {}
+    sr = 48000
+    for name,(cutoff,attack,release,target) in TARGETS.items():
+        best = None
+        for punch,sustain,threshold,ratio in itertools.product(
+                [-3,0,3,6,9], [-3,0,2,4,6], [-30,-24,-18,-12], [1,2,4]):
+            p = [cutoff,punch,sustain,threshold,ratio,attack,release,100]
+            actual = measurement(lib,sr,p)
+            error = float(np.sum((actual-target)**2))
+            if best is None or error < best[0]:
+                best = (error,p,actual)
+        error,p,actual = best
+        results[name] = {"parameters": dict(zip(FIELDS,p)), "target_db": list(target),
+                         "measured_db": actual.round(3).tolist(),
+                         "rmse_db": round((error/3)**.5,3)}
+        print(name, results[name], flush=True)
+    return results
+
+
+def validate(lib, profiles):
+    checks = []
+    for sr in [44100,48000,96000]:
+        t = np.arange(sr)/sr
+        high = .3*np.sin(2*np.pi*2000*t)
+        low = .4*np.sin(2*np.pi*57*t)
+        for name, cfg in profiles.items():
+            p = [cfg["parameters"][k] for k in FIELDS]
+            neutral = [p[0],0,0,0,1,p[5],p[6],100]
+            # High-only isolation; crossover residual is finite, not brick-wall.
+            h, _ = render(lib,sr,p,high)
+            hn, _ = render(lib,sr,neutral,high)
+            hi_error = 20*np.log10(max(1e-12,rms((h-hn)[sr//2:]))/rms(hn[sr//2:]))
+            assert hi_error < -65, (name,sr,hi_error)
+            # Neutral LR4 recombination is magnitude-flat, not phase-flat.
+            for f in (20, p[0], 1000):
+                sine = .25*np.sin(2*np.pi*f*t)
+                flat, _ = render(lib,sr,neutral,sine)
+                assert abs(20*np.log10(rms(flat[sr//2:])/rms(sine[sr//2:]))) < .05
+            dry = p.copy()
+            dry[-1] = 0
+            ref, _ = render(lib,sr,neutral,low+high)
+            unmixed, _ = render(lib,sr,dry,low+high)
+            assert np.max(np.abs(ref-unmixed)) < 1e-6
+            # Identical input stereo image, block continuity and silence.
+            a,b = render(lib,sr,p,low+high, -(low+high), 64)
+            c,d = render(lib,sr,p,low+high, -(low+high), 511)
+            assert np.max(np.abs(a+b)) < 1e-6
+            assert np.max(np.abs(a-c)) < 1e-6 and np.max(np.abs(b-d)) < 1e-6
+            z,_ = render(lib,sr,p,np.zeros(sr))
+            assert np.max(np.abs(z)) == 0
+            checks.append({"profile":name,"sample_rate":sr,"high_residual_db":round(float(hi_error),2),
+                           "holdout_73hz_db":measurement(lib,sr,p,73).round(3).tolist()})
+    return checks
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--fit", action="store_true", help="Regenerate profiles from target search")
+    args = parser.parse_args()
+    path = ROOT/"LowEnd/profiles.json"
+    with tempfile.TemporaryDirectory() as directory:
+        lib = build(Path(directory))
+        if args.fit:
+            profiles = fit(lib)
+            data = {"schema":1,"law":"LowEnd/1","method":"deterministic grid search; synthetic signals only",
+                    "fit_sample_rate":48000,"fit_frequency_hz":55,"profiles":profiles}
+        else:
+            data = json.loads(path.read_text())
+            profiles = data["profiles"]
+            for name,cfg in profiles.items():
+                p = [cfg["parameters"][k] for k in FIELDS]
+                np.testing.assert_allclose(measurement(lib,48000,p),cfg["measured_db"],atol=.03)
+        checks = validate(lib,profiles)
+        if args.fit:
+            path.write_text(json.dumps(data,indent=2)+"\n")
+            (ROOT/"LowEnd/measurements.json").write_text(json.dumps(checks,indent=2)+"\n")
+        print(f"PASS: {len(checks)} profile/sample-rate combinations")
+if __name__ == "__main__":
+    main()
