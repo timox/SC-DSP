@@ -1,5 +1,6 @@
 """Generate offline snapshots from the reviewed catalogue. No SC code is evaluated."""
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -33,6 +34,30 @@ def validate():
             assert p['min'] < p['max'] and p['min'] <= p['default'] <= p['max']
 
 
+def faust_snapshot():
+    """Generated offline snapshot for the same SCMixer catalogue sync.
+    The metadata comes from Faust's own JSON UI; never hand-copy slider bounds.
+    """
+    entries = []
+    for fx in catalog.get('faustEffects', []):
+        source = (root / fx['source']).read_bytes()
+        descriptor = json.loads((root / fx['descriptor']).read_text())
+        bank = json.loads((root / fx['profiles']).read_text())
+        assert descriptor['sourceSha256'] == hashlib.sha256(source).hexdigest()
+        assert all(type(descriptor[key]) is int and descriptor[key] > 0 for key in ('inputs', 'outputs'))
+        controls = {p['id']: p for p in descriptor['parameters']}
+        assert len(controls) == len(descriptor['parameters']) and controls
+        for values in bank['profiles'].values():
+            assert set(values['parameters']) == set(controls)
+            assert all(math.isfinite(value) and controls[key]['min'] <= value <= controls[key]['max']
+                       for key, value in values['parameters'].items())
+        entries.append(dict(id=fx['id'], name=fx['name'], category=fx['category'],
+                            descriptor=descriptor, sourcePath=fx['source'],
+                            source=source.decode('utf-8'), profiles=bank['profiles']))
+    assert len({fx['id'] for fx in entries}) == len(entries)
+    return dict(schema=1, effects=entries)
+
+
 def function(fx):
     params = fx['parameters']
     header = ''.join("// @range {name} {min} {max}\n".format(**p) for p in params)
@@ -61,6 +86,7 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     validate()
+    native = faust_snapshot()
     def emit(file, text):
         if args.check:
             if file.read_text(encoding='utf-8') != text:
@@ -69,6 +95,7 @@ def main():
             file.write_text(text, encoding='utf-8')
     if args.mixer:
         emit(args.mixer/'engine/src/contract/sc-dsp.json', json.dumps(catalog,ensure_ascii=False,indent=2)+'\n')
+        emit(args.mixer/'engine/src/contract/faust-dsp.json', json.dumps(native,ensure_ascii=False,indent=2)+'\n')
     if args.vst:
         emit(args.vst/'dsp/ScDsp.inc', '\n'.join(cpp())+'\n')
     print(len(effects), 'SC-DSP effects', catalog['version'])

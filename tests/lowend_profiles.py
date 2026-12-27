@@ -1,9 +1,11 @@
 """Offline profile fit and regression checks against the actual Faust code."""
 import argparse
 import ctypes
+import hashlib
 import itertools
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tempfile
@@ -29,15 +31,35 @@ F32 = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
 def build(tmp):
     faust = os.environ.get("FAUST", "faust")
     flags = ["-I", os.environ["FAUST_LIBS"]] if "FAUST_LIBS" in os.environ else []
-    subprocess.run([faust, *flags, "-lang", "cpp", "-cn", "LowEnd",
-                    "-o", str(tmp/"generated.hpp"), str(ROOT/"LowEnd/LowEnd.dsp")], check=True)
+    source = tmp/"LowEnd.dsp"
+    shutil.copyfile(ROOT/"LowEnd/LowEnd.dsp", source)
+    subprocess.run([faust, *flags, "-lang", "cpp", "-cn", "LowEnd", "-json",
+                    "-o", str(tmp/"generated.hpp"), str(source)], check=True)
+    metadata = json.loads((tmp/"LowEnd.dsp.json").read_text())
+    controls = []
+    def visit(items):
+        for item in items:
+            if "items" in item:
+                visit(item["items"])
+            else:
+                assert item["type"] == "hslider"
+                meta = {k:v for m in item.get("meta",[]) for k,v in m.items()}
+                controls.append(dict(id=item["shortname"], address=item["address"],
+                                     min=item["min"], max=item["max"], default=item["init"],
+                                     step=item["step"], unit=meta.get("unit",""),
+                                     scale=meta.get("scale","linear")))
+    visit(metadata["ui"])
+    assert {p["id"] for p in controls} == set(FIELDS)
+    assert metadata["inputs"] == metadata["outputs"] == 2
+    descriptor = dict(schema=1, sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                      inputs=metadata["inputs"], outputs=metadata["outputs"], parameters=controls)
     subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O2", "-shared",
                     "-fPIC", "-I", str(tmp), "-I", os.environ.get("FAUST_INCLUDE", "/usr/include"),
                     str(ROOT/"tests/lowend_render.cpp"), "-o", str(tmp/"render.so")], check=True)
     lib = ctypes.CDLL(str(tmp/"render.so"))
     lib.render.argtypes = [ctypes.c_int]*3 + [F32]*5 + [ctypes.c_int, F32]
     lib.render.restype = ctypes.c_int
-    return lib
+    return lib, descriptor
 
 
 def render(lib, sr, p, left, right=None, block=64, change=-1, next_profile=None):
@@ -147,10 +169,16 @@ def validate(lib, profiles):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fit", action="store_true", help="Regenerate profiles from target search")
+    parser.add_argument("--descriptor", action="store_true", help="Refresh metadata from the actual Faust UI")
     args = parser.parse_args()
     path = ROOT/"LowEnd/profiles.json"
     with tempfile.TemporaryDirectory() as directory:
-        lib = build(Path(directory))
+        lib, descriptor = build(Path(directory))
+        descriptor_path = ROOT/"LowEnd/descriptor.json"
+        if args.descriptor or args.fit:
+            descriptor_path.write_text(json.dumps(descriptor,indent=2)+"\n")
+        else:
+            assert descriptor == json.loads(descriptor_path.read_text()), "Stale Faust descriptor"
         if args.fit:
             profiles = fit(lib)
             data = {"schema":1,"law":"LowEnd/1","method":"deterministic grid search; synthetic signals only",

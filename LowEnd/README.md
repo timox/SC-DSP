@@ -55,6 +55,17 @@ python3 tests/lowend_profiles.py --fit
 Variables optionnelles : FAUST, FAUST_LIBS, FAUST_INCLUDE, CXX.
 Mesures de référence effectuées avec Faust 2.79.3 en simple précision sous Linux.
 
+## Métadonnées de l’atelier
+
+`descriptor.json` est une projection du JSON UI émis par Faust lors de la
+compilation du test, sans recopie des réglages. Le test ordinaire contrôle son
+identité, ses ports, ses huit clés, les adresses et limites physiques; il est
+régénérable avec `python3 tests/lowend_profiles.py --descriptor`.
+La synchronisation existante `sync.py --mixer <SCMixer>` produit aussi
+`engine/src/contract/faust-dsp.json` : source exacte et empreinte, descripteur,
+banque de profils. Aucun code SuperCollider n'est produit pour cet effet
+natif; le C++ historique de SC-VST reste inchangé.
+
 ## Raccordement à SCMixer
 
 Source Faust autonome, non ajoutée au catalogue historique des expressions

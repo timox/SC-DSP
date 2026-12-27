@@ -17,11 +17,13 @@ class ContributionTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         shutil.copy(ROOT / 'sync.py', self.root)
+        shutil.copytree(ROOT / 'LowEnd', self.root / 'LowEnd')
         self.catalog = json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))
         self.mixer = self.root / 'engine/src/contract/sc-dsp.json'
         self.vst = self.root / 'dsp/ScDsp.inc'
-        for file in (self.mixer, self.vst):
-            file.parent.mkdir(parents=True)
+        self.faust = self.root / 'engine/src/contract/faust-dsp.json'
+        for file in (self.mixer, self.vst, self.faust):
+            file.parent.mkdir(parents=True, exist_ok=True)
         self.effect = {
             'id': 'trial.trim', 'uuid': str(uuid.uuid4()), 'name': 'Trial Trim',
             'category': 'Gain', 'source': 'https://github.com/timox/SC-DSP',
@@ -45,8 +47,13 @@ class ContributionTest(unittest.TestCase):
         for part in ('SC-DSP - Trial Trim', '// @range trimDb -60 0',
                      '{ |input, trimDb| input * trimDb.dbamp }', '0.9f', 'Gain de sortie'):
             self.assertIn(part, cpp)
+        native = json.loads(self.faust.read_text(encoding='utf-8'))
+        low = native['effects'][0]
+        self.assertEqual(low['id'], 'faust.lowend')
+        self.assertEqual(low['source'], (ROOT / 'LowEnd/LowEnd.dsp').read_text())
+        self.assertEqual(len(low['profiles']), 6)
         self.assertEqual(self.sync('--check').returncode, 0)
-        for file in (self.mixer, self.vst):
+        for file in (self.mixer, self.vst, self.faust):
             original = file.read_bytes()
             file.write_bytes(b'stale')
             self.assertNotEqual(self.sync('--check').returncode, 0)
@@ -64,6 +71,15 @@ class ContributionTest(unittest.TestCase):
                 self.assertNotEqual(self.sync().returncode, 0)
                 self.assertFalse(self.mixer.exists())
                 self.assertFalse(self.vst.exists())
+                self.assertFalse(self.faust.exists())
+
+    def test_stale_faust_metadata(self):
+        source = self.root / 'LowEnd/LowEnd.dsp'
+        source.write_text(source.read_text() + '\n')
+        self.assertNotEqual(self.sync().returncode, 0)
+        self.assertFalse(self.mixer.exists())
+        self.assertFalse(self.faust.exists())
+        self.assertFalse(self.vst.exists())
 
 
 if __name__ == '__main__':
