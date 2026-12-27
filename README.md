@@ -23,6 +23,8 @@ A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox
 
 [Mix 3](Mix3/) • Five stereo EQs with independent high-pass and low-pass filters, as standalone Faust files and as catalogue entries (`scmixer.mix*`) for SCMixer lanes and portable builds. Download [Ecoute.html](Mix3/Ecoute.html) and open it locally to audition the profiles.
 
+[Low End](LowEnd/) • One stereo Faust processor and six offline-calibrated dynamic profiles. Host integration is not yet included.
+
 [Library complements](EFFETS.md) • delay, reverb, chorus, phaser, auto-pan, gate, de-esser, frequency shifter, resonant band-pass and stereo width. One sheet per effect, in French, with called functions, value origins, SuperCollider constraints, design choices and limits.
 
 Start at low volume. GFX filters retain their +3 or +6 dB defaults. Resonance can produce large peaks. Keep cutoff below half the sample rate. The gain floor is −120 dB because both hosts need finite bounds. GFX frequencies use physical Hz and the native host sliders. Sleet DC caps the coefficient below one. Shaper exposes the active range of the original clamp.

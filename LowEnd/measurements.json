@@ -1,0 +1,182 @@
+[
+  {
+    "profile": "Tight Kick",
+    "sample_rate": 44100,
+    "high_residual_db": -108.67,
+    "holdout_73hz_db": [
+      1.983,
+      -1.935,
+      -3.299
+    ]
+  },
+  {
+    "profile": "Deep Bass",
+    "sample_rate": 44100,
+    "high_residual_db": -108.98,
+    "holdout_73hz_db": [
+      0.215,
+      2.864,
+      1.447
+    ]
+  },
+  {
+    "profile": "Acid",
+    "sample_rate": 44100,
+    "high_residual_db": -226.53,
+    "holdout_73hz_db": [
+      1.996,
+      0.304,
+      -2.923
+    ]
+  },
+  {
+    "profile": "Punch & Sustain",
+    "sample_rate": 44100,
+    "high_residual_db": -104.36,
+    "holdout_73hz_db": [
+      2.763,
+      2.008,
+      0.339
+    ]
+  },
+  {
+    "profile": "Clean Low End",
+    "sample_rate": 44100,
+    "high_residual_db": -226.53,
+    "holdout_73hz_db": [
+      0.0,
+      0.0,
+      -2.116
+    ]
+  },
+  {
+    "profile": "Warm Low End",
+    "sample_rate": 44100,
+    "high_residual_db": -101.97,
+    "holdout_73hz_db": [
+      0.065,
+      1.667,
+      1.639
+    ]
+  },
+  {
+    "profile": "Tight Kick",
+    "sample_rate": 48000,
+    "high_residual_db": -108.63,
+    "holdout_73hz_db": [
+      1.983,
+      -1.935,
+      -3.299
+    ]
+  },
+  {
+    "profile": "Deep Bass",
+    "sample_rate": 48000,
+    "high_residual_db": -108.95,
+    "holdout_73hz_db": [
+      0.215,
+      2.864,
+      1.447
+    ]
+  },
+  {
+    "profile": "Acid",
+    "sample_rate": 48000,
+    "high_residual_db": -226.53,
+    "holdout_73hz_db": [
+      1.996,
+      0.304,
+      -2.923
+    ]
+  },
+  {
+    "profile": "Punch & Sustain",
+    "sample_rate": 48000,
+    "high_residual_db": -104.34,
+    "holdout_73hz_db": [
+      2.763,
+      2.008,
+      0.339
+    ]
+  },
+  {
+    "profile": "Clean Low End",
+    "sample_rate": 48000,
+    "high_residual_db": -226.53,
+    "holdout_73hz_db": [
+      0.0,
+      0.0,
+      -2.116
+    ]
+  },
+  {
+    "profile": "Warm Low End",
+    "sample_rate": 48000,
+    "high_residual_db": -101.92,
+    "holdout_73hz_db": [
+      0.065,
+      1.666,
+      1.639
+    ]
+  },
+  {
+    "profile": "Tight Kick",
+    "sample_rate": 96000,
+    "high_residual_db": -108.49,
+    "holdout_73hz_db": [
+      1.983,
+      -1.935,
+      -3.298
+    ]
+  },
+  {
+    "profile": "Deep Bass",
+    "sample_rate": 96000,
+    "high_residual_db": -108.81,
+    "holdout_73hz_db": [
+      0.215,
+      2.863,
+      1.448
+    ]
+  },
+  {
+    "profile": "Acid",
+    "sample_rate": 96000,
+    "high_residual_db": -226.53,
+    "holdout_73hz_db": [
+      1.997,
+      0.304,
+      -2.922
+    ]
+  },
+  {
+    "profile": "Punch & Sustain",
+    "sample_rate": 96000,
+    "high_residual_db": -104.18,
+    "holdout_73hz_db": [
+      2.762,
+      2.008,
+      0.339
+    ]
+  },
+  {
+    "profile": "Clean Low End",
+    "sample_rate": 96000,
+    "high_residual_db": -226.53,
+    "holdout_73hz_db": [
+      0.0,
+      0.0,
+      -2.115
+    ]
+  },
+  {
+    "profile": "Warm Low End",
+    "sample_rate": 96000,
+    "high_residual_db": -101.78,
+    "holdout_73hz_db": [
+      0.065,
+      1.666,
+      1.639
+    ]
+  }
+]

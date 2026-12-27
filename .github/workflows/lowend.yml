@@ -1,0 +1,26 @@
+name: Faust Low End
+on:
+  push:
+    paths:
+      - 'LowEnd/**'
+      - 'tests/lowend_*'
+      - '.github/workflows/lowend.yml'
+  pull_request:
+    paths:
+      - 'LowEnd/**'
+      - 'tests/lowend_*'
+      - '.github/workflows/lowend.yml'
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    container: debian:13
+    steps:
+      - name: Install Faust and render dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates git faust g++ python3-numpy
+          faust --version
+      - uses: actions/checkout@v4
+      - run: python3 tests/lowend_profiles.py
