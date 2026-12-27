@@ -35,16 +35,18 @@ def build(tmp):
                     "-fPIC", "-I", str(tmp), "-I", os.environ.get("FAUST_INCLUDE", "/usr/include"),
                     str(ROOT/"tests/lowend_render.cpp"), "-o", str(tmp/"render.so")], check=True)
     lib = ctypes.CDLL(str(tmp/"render.so"))
-    lib.render.argtypes = [ctypes.c_int]*3 + [F32]*5
+    lib.render.argtypes = [ctypes.c_int]*3 + [F32]*5 + [ctypes.c_int, F32]
     lib.render.restype = ctypes.c_int
     return lib
 
 
-def render(lib, sr, p, left, right=None, block=64):
+def render(lib, sr, p, left, right=None, block=64, change=-1, next_profile=None):
     left = np.ascontiguousarray(left, dtype=np.float32)
     right = left.copy() if right is None else np.ascontiguousarray(right, dtype=np.float32)
     a, b = np.empty_like(left), np.empty_like(right)
-    assert lib.render(sr, len(left), block, np.array(p, np.float32), left, right, a, b) == 0
+    next_values = np.array(p if next_profile is None else next_profile, np.float32)
+    assert lib.render(sr, len(left), block, np.array(p, np.float32), left, right,
+                      a, b, change, next_values) == 0
     assert np.isfinite(a).all() and np.isfinite(b).all()
     return a, b
 
@@ -120,10 +122,25 @@ def validate(lib, profiles):
             c,d = render(lib,sr,p,low+high, -(low+high), 511)
             assert np.max(np.abs(a+b)) < 1e-6
             assert np.max(np.abs(a-c)) < 1e-6 and np.max(np.abs(b-d)) < 1e-6
+            # A common gain must preserve a non-unity stereo level ratio too.
+            a,b = render(lib,sr,p,low+high, .37*(low+high))
+            np.testing.assert_allclose(b, .37*a, atol=2e-5, rtol=0)
             z,_ = render(lib,sr,p,np.zeros(sr))
             assert np.max(np.abs(z)) == 0
             checks.append({"profile":name,"sample_rate":sr,"high_residual_db":round(float(hi_error),2),
                            "holdout_73hz_db":measurement(lib,sr,p,73).round(3).tolist()})
+        # Change all profile values on an exact sample of a sustained bass signal.
+        # Neither reset DSP history nor quantize the event to the host block.
+        first = [profiles["Tight Kick"]["parameters"][k] for k in FIELDS]
+        last = [profiles["Deep Bass"]["parameters"][k] for k in FIELDS]
+        change = sr//2 + 17
+        baseline, _ = render(lib,sr,first,low)
+        a,b = render(lib,sr,first,low,block=64,change=change,next_profile=last)
+        c,d = render(lib,sr,first,low,block=511,change=change,next_profile=last)
+        np.testing.assert_allclose(a[:change], baseline[:change], atol=1e-6, rtol=0)
+        np.testing.assert_allclose(a,c,atol=1e-6,rtol=0)
+        np.testing.assert_allclose(b,d,atol=1e-6,rtol=0)
+        assert rms(a[change:]-baseline[change:]) > 0
     return checks
 
 
@@ -145,6 +162,13 @@ def main():
                 p = [cfg["parameters"][k] for k in FIELDS]
                 np.testing.assert_allclose(measurement(lib,48000,p),cfg["measured_db"],atol=.03)
         checks = validate(lib,profiles)
+        if not args.fit:
+            recorded = json.loads((ROOT/"LowEnd/measurements.json").read_text())
+            assert [(r["profile"],r["sample_rate"]) for r in recorded] == [
+                (r["profile"],r["sample_rate"]) for r in checks]
+            for expected, actual in zip(recorded, checks):
+                np.testing.assert_allclose(actual["holdout_73hz_db"],
+                                           expected["holdout_73hz_db"], atol=.03)
         if args.fit:
             path.write_text(json.dumps(data,indent=2)+"\n")
             (ROOT/"LowEnd/measurements.json").write_text(json.dumps(checks,indent=2)+"\n")

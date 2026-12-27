@@ -39,6 +39,10 @@ recompile pas pour chaque profil.
 `measurements.json` contient les résultats de validation à 44,1, 48 et 96 kHz
 avec un signal indépendant à 73 Hz, le résidu de modification à 2 kHz et les
 tests de silence, invariance du découpage de blocs et symétrie stéréo.
+Le test de régression vérifie également les mesures à 73 Hz, le rapport
+stéréo non unitaire et un changement de profil à un échantillon précis
+sans réinitialiser le DSP, pour deux tailles de blocs. Ce test ne constitue
+pas une mesure psychoacoustique de l'absence de clic ni un test d'hôte VST3.
 
 Prérequis de test : Faust, compilateur C++17, en-têtes Faust et NumPy.
 Depuis la racine du dépôt :
