@@ -34,7 +34,7 @@ def validate():
             assert p['min'] < p['max'] and p['min'] <= p['default'] <= p['max']
 
 
-def faust_snapshot():
+def faust_snapshot(current=None):
     """Generated offline snapshot for the same SCMixer catalogue sync.
     The metadata comes from Faust's own JSON UI; never hand-copy slider bounds.
     """
@@ -54,7 +54,19 @@ def faust_snapshot():
         entries.append(dict(id=fx['id'], name=fx['name'], category=fx['category'],
                             descriptor=descriptor, sourcePath=fx['source'],
                             source=source.decode('utf-8'), profiles=bank['profiles']))
-    assert len({fx['id'] for fx in entries}) == len(entries)
+    # Only the owning catalogue is refreshed here. Foreign admissions were
+    # already validated at their import boundary; keep them byte-for-byte as data.
+    previous = current['effects'] if current is not None else []
+    if current is not None and current['schema'] != 1:
+        raise ValueError('Unknown native Faust snapshot schema')
+    for key in ('id', 'name'):
+        if len({fx[key] for fx in previous}) != len(previous):
+            raise ValueError(f'Duplicate {key} in native Faust snapshot')
+    entries.extend(fx for fx in previous
+                   if fx.get('provenance', {}).get('repository') == 'timox/SC-VST')
+    for key in ('id', 'name'):
+        if len({fx[key] for fx in entries}) != len(entries):
+            raise ValueError(f'Native Faust catalogue collision on {key}')
     return dict(schema=1, effects=entries)
 
 
@@ -122,7 +134,6 @@ def main():
     parser.add_argument('--check', action='store_true')
     args = parser.parse_args()
     validate()
-    native = faust_snapshot()
     def emit(file, text):
         if args.check:
             if file.read_text(encoding='utf-8') != text:
@@ -133,8 +144,12 @@ def main():
         snapshot = args.mixer/'engine/src/contract/sc-dsp.json'
         current = json.loads(snapshot.read_text(encoding='utf-8')) if snapshot.exists() else None
         mixer = mixer_snapshot(current)
+        native_path = args.mixer/'engine/src/contract/faust-dsp.json'
+        native = faust_snapshot(json.loads(native_path.read_text(encoding='utf-8')) if native_path.exists() else None)
         emit(snapshot, json.dumps(mixer,ensure_ascii=False,indent=2)+'\n')
-        emit(args.mixer/'engine/src/contract/faust-dsp.json', json.dumps(native,ensure_ascii=False,indent=2)+'\n')
+        emit(native_path, json.dumps(native,ensure_ascii=False,indent=2)+'\n')
+    if not args.mixer:
+        faust_snapshot()
     if args.vst:
         emit(args.vst/'dsp/ScDsp.inc', '\n'.join(cpp())+'\n')
     print(len(effects), 'SC-DSP effects', catalog['version'])
