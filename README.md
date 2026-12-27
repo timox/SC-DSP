@@ -53,7 +53,7 @@ python3 sync.py --mixer ../SCMixer --vst ../SC-VST
 python3 sync.py --check --mixer ../SCMixer --vst ../SC-VST
 ```
 
-The first command checks the data. The second compiles graphs at widths 1, 2 and 3. The last two write and verify the host snapshots. Run the respective engine and CMake tests, then submit the snapshots with the integration changes. The catalogue is a build input. Updates require rebuilding each host.
+The first command checks the data. The second compiles graphs at widths 1, 2 and 3. The last two write and verify the host snapshots. Run the respective engine and CMake tests, then submit the snapshots with the integration changes. For SCMixer, the existing snapshot keeps SCMixer-owned entries (source `SCMixer` or `SCMixer · …`) and explicit boolean `vst3` admissions for unchanged upstream identities. Upstream data is refreshed from the catalogue; removed upstream entries disappear, new ones require explicit host admission, and identity conflicts abort the sync. Native Faust entries remain in their separate snapshot. The catalogue is a build input. Updates require rebuilding each host.
 
 ## Credits and licence
 

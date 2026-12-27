@@ -42,7 +42,8 @@ class ContributionTest(unittest.TestCase):
     def test_new_entry_and_stale_snapshots(self):
         result = self.sync()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(json.loads(self.mixer.read_text(encoding='utf-8')), self.catalog)
+        self.assertEqual(json.loads(self.mixer.read_text(encoding='utf-8')),
+                         {key: self.catalog[key] for key in ('version', 'effects')})
         cpp = self.vst.read_text(encoding='utf-8')
         for part in ('SC-DSP - Trial Trim', '// @range trimDb -60 0',
                      '{ |input, trimDb| input * trimDb.dbamp }', '0.9f', 'Gain de sortie'):
@@ -59,6 +60,40 @@ class ContributionTest(unittest.TestCase):
             self.assertNotEqual(self.sync('--check').returncode, 0)
             self.assertEqual(file.read_bytes(), b'stale')
             file.write_bytes(original)
+
+    def test_refresh_preserves_host_owned_entries_and_admissions(self):
+        self.assertEqual(self.sync().returncode, 0)
+        snapshot = json.loads(self.mixer.read_text())
+        first, second = snapshot['effects'][:2]
+        first['vst3'] = True
+        second['vst3'] = False
+        local = {**self.effect, 'id': 'scmixer.local', 'uuid': str(uuid.uuid4()),
+                 'name': 'Local trim', 'source': 'SCMixer · commande de volume', 'vst3': True}
+        snapshot['effects'].append(local)
+        self.mixer.write_text(json.dumps(snapshot))
+        self.catalog['effects'][0]['description'] = 'Description actualisée'
+        self.catalog['effects'].remove(self.effect)
+        new = {**self.effect, 'id': 'trial.new', 'uuid': str(uuid.uuid4()), 'name': 'New Trim'}
+        self.catalog['effects'].append(new)
+        self.assertEqual(self.sync().returncode, 0)
+        result = json.loads(self.mixer.read_text())['effects']
+        self.assertEqual(result[0], {**self.catalog['effects'][0], 'vst3': True})
+        self.assertIs(result[1]['vst3'], False)
+        self.assertEqual(result[-2], new)
+        self.assertEqual(result[-1], local)
+        self.assertNotIn(self.effect['id'], {fx['id'] for fx in result})
+        self.assertEqual(self.sync('--check').returncode, 0)
+
+    def test_refresh_rejects_identity_conflicts_before_writing(self):
+        self.assertEqual(self.sync().returncode, 0)
+        snapshot = json.loads(self.mixer.read_text())
+        first = snapshot['effects'][0]
+        for change in ({'uuid': str(uuid.uuid4())}, {'vst3': 'true'}, {'source': 'SCMixer'}):
+            snapshot['effects'][0] = {**first, **change}
+            self.mixer.write_text(json.dumps(snapshot))
+            before = [file.read_bytes() for file in (self.mixer, self.vst, self.faust)]
+            self.assertNotEqual(self.sync().returncode, 0)
+            self.assertEqual([file.read_bytes() for file in (self.mixer, self.vst, self.faust)], before)
 
     def test_reject_invalid_entries_before_writing(self):
         existing = self.catalog['effects'][0]
