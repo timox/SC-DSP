@@ -1526,5 +1526,15 @@
         }
       ]
     }
+  ],
+  "faustEffects": [
+    {
+      "id": "faust.lowend",
+      "name": "Low End",
+      "category": "Dynamics",
+      "source": "LowEnd/LowEnd.dsp",
+      "descriptor": "LowEnd/descriptor.json",
+      "profiles": "LowEnd/profiles.json"
+    }
   ]
 }
