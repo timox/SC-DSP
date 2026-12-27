@@ -11,8 +11,8 @@ extern "C" int render(int rate, int frames, int block, const float* p,
     MapUI ui;
     dsp.init(rate);
     dsp.buildUserInterface(&ui);
-    const char* names[] = {"Crossover", "Punch", "Sustain", "Threshold",
-                           "Ratio", "Detector attack", "Detector release", "Mix"};
+    const char* names[] = {"crossover", "punch", "sustain", "threshold",
+                           "ratio", "detectorAttack", "detectorRelease", "mix"};
     for (int i = 0; i < 8; ++i) {
         if (!ui.getParamZone(names[i])) return 1;
         ui.setParamValue(names[i], p[i]);

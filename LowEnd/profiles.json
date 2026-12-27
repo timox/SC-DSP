@@ -7,14 +7,14 @@
   "profiles": {
     "Tight Kick": {
       "parameters": {
-        "Crossover": 120,
-        "Punch": 3,
-        "Sustain": -3,
-        "Threshold": -12,
-        "Ratio": 2,
-        "Detector attack": 45,
-        "Detector release": 120,
-        "Mix": 100
+        "crossover": 120,
+        "punch": 3,
+        "sustain": -3,
+        "threshold": -12,
+        "ratio": 2,
+        "detectorAttack": 45,
+        "detectorRelease": 120,
+        "mix": 100
       },
       "target_db": [
         3,
@@ -30,14 +30,14 @@
     },
     "Deep Bass": {
       "parameters": {
-        "Crossover": 100,
-        "Punch": 0,
-        "Sustain": 4,
-        "Threshold": -12,
-        "Ratio": 4,
-        "Detector attack": 65,
-        "Detector release": 180,
-        "Mix": 100
+        "crossover": 100,
+        "punch": 0,
+        "sustain": 4,
+        "threshold": -12,
+        "ratio": 4,
+        "detectorAttack": 65,
+        "detectorRelease": 180,
+        "mix": 100
       },
       "target_db": [
         0,
@@ -53,14 +53,14 @@
     },
     "Acid": {
       "parameters": {
-        "Crossover": 180,
-        "Punch": 3,
-        "Sustain": 0,
-        "Threshold": -12,
-        "Ratio": 4,
-        "Detector attack": 25,
-        "Detector release": 85,
-        "Mix": 100
+        "crossover": 180,
+        "punch": 3,
+        "sustain": 0,
+        "threshold": -12,
+        "ratio": 4,
+        "detectorAttack": 25,
+        "detectorRelease": 85,
+        "mix": 100
       },
       "target_db": [
         2,
@@ -76,14 +76,14 @@
     },
     "Punch & Sustain": {
       "parameters": {
-        "Crossover": 140,
-        "Punch": 3,
-        "Sustain": 2,
-        "Threshold": -12,
-        "Ratio": 2,
-        "Detector attack": 65,
-        "Detector release": 150,
-        "Mix": 100
+        "crossover": 140,
+        "punch": 3,
+        "sustain": 2,
+        "threshold": -12,
+        "ratio": 2,
+        "detectorAttack": 65,
+        "detectorRelease": 150,
+        "mix": 100
       },
       "target_db": [
         4,
@@ -99,14 +99,14 @@
     },
     "Clean Low End": {
       "parameters": {
-        "Crossover": 120,
-        "Punch": 0,
-        "Sustain": 0,
-        "Threshold": -12,
-        "Ratio": 4,
-        "Detector attack": 45,
-        "Detector release": 120,
-        "Mix": 100
+        "crossover": 120,
+        "punch": 0,
+        "sustain": 0,
+        "threshold": -12,
+        "ratio": 4,
+        "detectorAttack": 45,
+        "detectorRelease": 120,
+        "mix": 100
       },
       "target_db": [
         0,
@@ -122,14 +122,14 @@
     },
     "Warm Low End": {
       "parameters": {
-        "Crossover": 150,
-        "Punch": 0,
-        "Sustain": 2,
-        "Threshold": -30,
-        "Ratio": 1,
-        "Detector attack": 80,
-        "Detector release": 200,
-        "Mix": 100
+        "crossover": 150,
+        "punch": 0,
+        "sustain": 2,
+        "threshold": -30,
+        "ratio": 1,
+        "detectorAttack": 80,
+        "detectorRelease": 200,
+        "mix": 100
       },
       "target_db": [
         0,

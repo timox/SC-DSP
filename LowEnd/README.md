@@ -59,8 +59,9 @@ Mesures de référence effectuées avec Faust 2.79.3 en simple précision sous L
 
 Source Faust autonome, non ajoutée au catalogue historique des expressions
 SuperCollider. Le générateur existant doit prendre ce fichier en charge une
-seule fois pour un modèle VST3 ou standalone. Les libellés de paramètres Faust
-de la banque servent de clés de raccordement; pas de copie du DSP ni de
+seule fois pour un modèle VST3 ou standalone. Les identifiants Faust alphanumériques de la banque (`crossover`, `punch`,
+`sustain`, `threshold`, `ratio`, `detectorAttack`, `detectorRelease`, `mix`)
+servent de clés de raccordement; les libellés affichés restent indépendants. Pas de copie du DSP ni de
 compilation par profil. Le sélecteur de profil charge les valeurs dans les
 paramètres existants; les knobs, faders et graphes de l'atelier peuvent être
 raccordés aux mêmes paramètres. Le raccordement au générateur/atelier, les

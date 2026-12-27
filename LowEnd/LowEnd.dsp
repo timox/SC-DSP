@@ -3,14 +3,14 @@ declare description "Stereo-linked low-band envelope shaping with offline-calibr
 import("stdfaust.lib");
 
 smooth = si.smoo;
-cutoff = hslider("Crossover[unit:Hz][scale:log]",120,50,300,1) : smooth : max(50);
-punch = hslider("Punch[unit:dB]",0,-6,9,0.1) : smooth;
-sustain = hslider("Sustain[unit:dB]",0,-6,6,0.1) : smooth;
-threshold = hslider("Threshold[unit:dB]",-24,-48,0,0.1) : smooth;
-ratio = hslider("Ratio",1,1,6,0.1) : smooth : max(1);
-attack = hslider("Detector attack[unit:ms]",45,15,100,1) : smooth : max(15);
-release = hslider("Detector release[unit:ms]",120,50,300,1) : smooth : max(50);
-mix = hslider("Mix[unit:%]",100,0,100,1) : *(0.01) : smooth;
+cutoff = hslider("crossover[unit:Hz][scale:log]",120,50,300,1) : smooth : max(50);
+punch = hslider("punch[unit:dB]",0,-6,9,0.1) : smooth;
+sustain = hslider("sustain[unit:dB]",0,-6,6,0.1) : smooth;
+threshold = hslider("threshold[unit:dB]",-24,-48,0,0.1) : smooth;
+ratio = hslider("ratio",1,1,6,0.1) : smooth : max(1);
+attack = hslider("detectorAttack[unit:ms]",45,15,100,1) : smooth : max(15);
+release = hslider("detectorRelease[unit:ms]",120,50,300,1) : smooth : max(50);
+mix = hslider("mix[unit:%]",100,0,100,1) : *(0.01) : smooth;
 meterDb(x) = 20 * log10(max(1e-6,x));
 clamp(lo,hi,x) = max(lo,min(hi,x));
 

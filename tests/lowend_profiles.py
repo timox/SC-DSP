@@ -11,8 +11,8 @@ import tempfile
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-FIELDS = ["Crossover", "Punch", "Sustain", "Threshold", "Ratio",
-          "Detector attack", "Detector release", "Mix"]
+FIELDS = ["crossover", "punch", "sustain", "threshold", "ratio",
+          "detectorAttack", "detectorRelease", "mix"]
 # Target RMS changes in dB relative to the neutral crossover:
 # onset (40 ms), quiet continuous tone, loud continuous tone.
 TARGETS = {
