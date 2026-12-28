@@ -166,6 +166,61 @@ def validate(lib, profiles):
     return checks
 
 
+def validate_extremes(lib):
+    # A sustained sub well inside the low band, not a barely audible crossover residual.
+    # No output clipping/limiting: floating-point samples may deliberately exceed unity.
+    for sr in [44100,48000,96000]:
+        t = np.arange(2*sr)/sr
+        x = .1*np.sin(2*np.pi*40*t)
+        p = [300,0,0,-24,1,45,120,100]
+        dry, _ = render(lib,sr,p,x)
+        tail = slice(sr,None)
+        for sustain, sign in ((-36,-1),(36,1)):
+            extreme = p.copy()
+            extreme[2] = sustain
+            a,b = render(lib,sr,extreme,x,.37*x,64)
+            c,d = render(lib,sr,extreme,x,.37*x,511)
+            np.testing.assert_array_equal(a,c)
+            np.testing.assert_array_equal(b,d)
+            np.testing.assert_allclose(b,.37*a,atol=2e-5,rtol=0)
+            gain = 20*np.log10(rms(a[tail])/rms(dry[tail]))
+            # The varying onset weight can reduce the effective Sustain.
+            # Sustain alone must still exceed 30 dB; setting both terms
+            # equally proves the full 36 dB range independently of the detector.
+            assert sign*gain > 30, (sr,sustain,gain)
+            fixed = extreme.copy()
+            fixed[1] = sustain
+            f,_ = render(lib,sr,fixed,x)
+            fixed_gain = 20*np.log10(rms(f[tail])/rms(dry[tail]))
+            assert abs(fixed_gain-sustain) < .5, (sr,sustain,fixed_gain)
+            if sign > 0:
+                assert np.max(np.abs(a[tail])) > 1 and np.max(np.abs(f[tail])) > 5
+            print(f"{sr} Hz sustain {sustain:+} dB: {gain:+.3f} dB, peak {np.max(np.abs(a[tail])):.3f}; equal Punch/Sustain {fixed_gain:+.3f} dB")
+        # Mix=0 stays the reference crossover even with the most aggressive controls.
+        strong = [300,36,36,-72,100,45,120,0]
+        a,_ = render(lib,sr,strong,x)
+        np.testing.assert_array_equal(a,dry)
+        # Verify that the former fixed 12 dB compression ceiling is gone.
+        loud = .8*np.sin(2*np.pi*30*t)
+        ref,_ = render(lib,sr,p,loud)
+        compressed = [300,0,0,-72,100,45,120,100]
+        a,_ = render(lib,sr,compressed,loud)
+        gain = 20*np.log10(rms(a[tail])/rms(ref[tail]))
+        assert gain < -45, (sr,gain)
+        print(f"{sr} Hz compression 100:1, -72 dB: {gain:+.3f} dB")
+        # Strong attack shaping on the existing synthetic kick-like envelope.
+        time, kick = corpus(sr,55)
+        mask = (time>=.21)&(time<.25)
+        cut = p.copy()
+        boost = p.copy()
+        cut[1], boost[1] = -36,36
+        a,_ = render(lib,sr,cut,kick)
+        b,_ = render(lib,sr,boost,kick)
+        contrast=20*np.log10(rms(b[mask])/rms(a[mask]))
+        assert contrast>30, (sr,contrast)
+        print(f"{sr} Hz punch ±36 dB, onset contrast {contrast:.3f} dB")
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--fit", action="store_true", help="Regenerate profiles from target search")
@@ -190,6 +245,7 @@ def main():
                 p = [cfg["parameters"][k] for k in FIELDS]
                 np.testing.assert_allclose(measurement(lib,48000,p),cfg["measured_db"],atol=.03)
         checks = validate(lib,profiles)
+        validate_extremes(lib)
         if not args.fit:
             recorded = json.loads((ROOT/"LowEnd/measurements.json").read_text())
             assert [(r["profile"],r["sample_rate"]) for r in recorded] == [
