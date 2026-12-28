@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "sourceSha256": "cb00ad270dc0592fa4c40612809c8a148ff5fbbd1602750af6a7ae7bfda6ae2d",
+  "inputs": 2,
+  "outputs": 2,
+  "parameters": [
+    {
+      "id": "Boost",
+      "address": "/LowEnd_Boost_Extended/Boost",
+      "min": 0,
+      "max": 36,
+      "default": 6,
+      "step": 0.1,
+      "unit": "dB",
+      "scale": "linear"
+    },
+    {
+      "id": "Focus",
+      "address": "/LowEnd_Boost_Extended/Focus",
+      "min": 0.5,
+      "max": 4,
+      "default": 1.4,
+      "step": 0.1,
+      "unit": "",
+      "scale": "linear"
+    },
+    {
+      "id": "Frequency",
+      "address": "/LowEnd_Boost_Extended/Frequency",
+      "min": 20,
+      "max": 500,
+      "default": 80,
+      "step": 1,
+      "unit": "Hz",
+      "scale": "log"
+    }
+  ]
+}

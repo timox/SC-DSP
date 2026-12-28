@@ -17,8 +17,12 @@ class ContributionTest(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
         shutil.copy(ROOT / 'sync.py', self.root)
-        shutil.copytree(ROOT / 'LowEnd', self.root / 'LowEnd')
         self.catalog = json.loads((ROOT / 'catalog.json').read_text(encoding='utf-8'))
+        for fx in self.catalog.get('faustEffects', []):
+            for key in ('source', 'descriptor', 'profiles'):
+                path = Path(fx[key])
+                (self.root / path.parent).mkdir(parents=True, exist_ok=True)
+                shutil.copy(ROOT / path, self.root / path)
         self.mixer = self.root / 'engine/src/contract/sc-dsp.json'
         self.vst = self.root / 'dsp/ScDsp.inc'
         self.faust = self.root / 'engine/src/contract/faust-dsp.json'
@@ -53,6 +57,8 @@ class ContributionTest(unittest.TestCase):
         self.assertEqual(low['id'], 'faust.lowend')
         self.assertEqual(low['source'], (ROOT / 'LowEnd/LowEnd.dsp').read_text())
         self.assertEqual(len(low['profiles']), 6)
+        boost = next(fx for fx in native['effects'] if fx['id'] == 'faust.lowendboostextended')
+        self.assertEqual(boost['source'], (ROOT / 'LowEndBoostExtended/LowEndBoostExtended.dsp').read_text())
         self.assertEqual(self.sync('--check').returncode, 0)
         for file in (self.mixer, self.vst, self.faust):
             original = file.read_bytes()
@@ -111,13 +117,14 @@ class ContributionTest(unittest.TestCase):
     def test_refresh_preserves_foreign_native_admissions(self):
         self.assertEqual(self.sync().returncode, 0)
         snapshot = json.loads(self.faust.read_text())
-        low = snapshot['effects'][0]
+        owned = snapshot['effects'].copy()
+        low = owned[0]
         foreign = dict(id='scvst.acid01', name='Acid fixture',
                        provenance=dict(repository='timox/SC-VST'))
         snapshot['effects'].append(foreign)
         self.faust.write_text(json.dumps(snapshot))
         self.assertEqual(self.sync().returncode, 0)
-        self.assertEqual(json.loads(self.faust.read_text())['effects'], [low, foreign])
+        self.assertEqual(json.loads(self.faust.read_text())['effects'], [*owned, foreign])
         self.assertEqual(self.sync('--check').returncode, 0)
         for key in ('id', 'name'):
             snapshot['effects'][-1] = {**foreign, key: low[key]}

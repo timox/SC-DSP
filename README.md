@@ -25,6 +25,8 @@ A shared SuperCollider effects dictionary for [SCMixer](https://github.com/timox
 
 [Low End](LowEnd/) • One stereo Faust processor and six offline-calibrated dynamic profiles. Host integration is not yet included.
 
+[LowEnd Boost Extended](LowEndBoostExtended/) • A distinct stereo Faust bell, 0–36 dB of explicit boost, 20–500 Hz, Q 0.5–4. No automatic gain reduction or clip protection. Historical LowEnd models are not changed.
+
 [Library complements](EFFETS.md) • delay, reverb, chorus, phaser, auto-pan, gate, de-esser, frequency shifter, resonant band-pass and stereo width. One sheet per effect, in French, with called functions, value origins, SuperCollider constraints, design choices and limits.
 
 Start at low volume. GFX filters retain their +3 or +6 dB defaults. Resonance can produce large peaks. Keep cutoff below half the sample rate. The gain floor is −120 dB because both hosts need finite bounds. GFX frequencies use physical Hz and the native host sliders. Sleet DC caps the coefficient below one. Shaper exposes the active range of the original clamp.

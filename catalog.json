@@ -1535,6 +1535,14 @@
       "source": "LowEnd/LowEnd.dsp",
       "descriptor": "LowEnd/descriptor.json",
       "profiles": "LowEnd/profiles.json"
+    },
+    {
+      "id": "faust.lowendboostextended",
+      "name": "LowEnd Boost Extended",
+      "category": "EQ",
+      "source": "LowEndBoostExtended/LowEndBoostExtended.dsp",
+      "descriptor": "LowEndBoostExtended/descriptor.json",
+      "profiles": "LowEndBoostExtended/profiles.json"
     }
   ]
 }
