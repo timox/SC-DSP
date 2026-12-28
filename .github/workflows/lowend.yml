@@ -3,11 +3,13 @@ on:
   push:
     paths:
       - 'LowEnd/**'
+      - 'LowEndBoostExtended/**'
       - 'tests/lowend_*'
       - '.github/workflows/lowend.yml'
   pull_request:
     paths:
       - 'LowEnd/**'
+      - 'LowEndBoostExtended/**'
       - 'tests/lowend_*'
       - '.github/workflows/lowend.yml'
 permissions:
@@ -24,3 +26,4 @@ jobs:
           faust --version
       - uses: actions/checkout@v4
       - run: python3 tests/lowend_profiles.py
+      - run: python3 tests/lowend_boost.py

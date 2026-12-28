@@ -3,23 +3,23 @@
 #include "faust/gui/MapUI.h"
 #include "faust/gui/meta.h"
 #include "generated.hpp"
+#include "controls.hpp"
 
 extern "C" int render(int rate, int frames, int block, const float* p,
                        float* l, float* r, float* ol, float* oright,
                        int change, const float* next) {
-    LowEnd dsp;
+    Effect dsp;
     MapUI ui;
     dsp.init(rate);
     dsp.buildUserInterface(&ui);
-    const char* names[] = {"crossover", "punch", "sustain", "threshold",
-                           "ratio", "detectorAttack", "detectorRelease", "mix"};
-    for (int i = 0; i < 8; ++i) {
+    constexpr int controlCount = sizeof(names) / sizeof(*names);
+    for (int i = 0; i < controlCount; ++i) {
         if (!ui.getParamZone(names[i])) return 1;
         ui.setParamValue(names[i], p[i]);
     }
     for (int i = 0; i < frames;) {
         if (i == change)
-            for (int k = 0; k < 8; ++k)
+            for (int k = 0; k < controlCount; ++k)
                 ui.setParamValue(names[k], next[k]);
         int count = std::min(block, frames-i);
         if (i < change) count = std::min(count, change-i);

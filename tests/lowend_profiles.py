@@ -28,14 +28,14 @@ TARGETS = {
 F32 = np.ctypeslib.ndpointer(dtype=np.float32, flags="C_CONTIGUOUS")
 
 
-def build(tmp):
+def build(tmp, source_path=ROOT/"LowEnd/LowEnd.dsp", class_name="LowEnd", fields=FIELDS):
     faust = os.environ.get("FAUST", "faust")
     flags = ["-I", os.environ["FAUST_LIBS"]] if "FAUST_LIBS" in os.environ else []
-    source = tmp/"LowEnd.dsp"
-    shutil.copyfile(ROOT/"LowEnd/LowEnd.dsp", source)
-    subprocess.run([faust, *flags, "-lang", "cpp", "-cn", "LowEnd", "-json",
+    source = tmp/source_path.name
+    shutil.copyfile(source_path, source)
+    subprocess.run([faust, *flags, "-lang", "cpp", "-cn", class_name, "-json",
                     "-o", str(tmp/"generated.hpp"), str(source)], check=True)
-    metadata = json.loads((tmp/"LowEnd.dsp.json").read_text())
+    metadata = json.loads(source.with_suffix(".dsp.json").read_text())
     controls = []
     def visit(items):
         for item in items:
@@ -49,10 +49,13 @@ def build(tmp):
                                      step=item["step"], unit=meta.get("unit",""),
                                      scale=meta.get("scale","linear")))
     visit(metadata["ui"])
-    assert {p["id"] for p in controls} == set(FIELDS)
+    assert {p["id"] for p in controls} == set(fields)
     assert metadata["inputs"] == metadata["outputs"] == 2
     descriptor = dict(schema=1, sourceSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                       inputs=metadata["inputs"], outputs=metadata["outputs"], parameters=controls)
+    (tmp/"controls.hpp").write_text(
+        "using Effect = " + class_name + ";\n"
+        + "constexpr const char* names[] = {" + ", ".join(json.dumps(name) for name in fields) + "};\n")
     subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O2", "-shared",
                     "-fPIC", "-I", str(tmp), "-I", os.environ.get("FAUST_INCLUDE", "/usr/include"),
                     str(ROOT/"tests/lowend_render.cpp"), "-o", str(tmp/"render.so")], check=True)
