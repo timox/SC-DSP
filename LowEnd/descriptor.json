@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "sourceSha256": "af7f1aac02a80eff5356ac36e030999cc2a702c2da1c6496b1022d29b77664e7",
+  "sourceSha256": "182b71113ace99b2915e1cf1c898bbd559afa8d2c23232dacd03021bf7167611",
   "inputs": 2,
   "outputs": 2,
   "parameters": [
@@ -47,8 +47,8 @@
     {
       "id": "punch",
       "address": "/Low_End/punch",
-      "min": -6,
-      "max": 9,
+      "min": -36,
+      "max": 36,
       "default": 0,
       "step": 0.1,
       "unit": "dB",
@@ -58,7 +58,7 @@
       "id": "ratio",
       "address": "/Low_End/ratio",
       "min": 1,
-      "max": 6,
+      "max": 100,
       "default": 1,
       "step": 0.1,
       "unit": "",
@@ -67,8 +67,8 @@
     {
       "id": "sustain",
       "address": "/Low_End/sustain",
-      "min": -6,
-      "max": 6,
+      "min": -36,
+      "max": 36,
       "default": 0,
       "step": 0.1,
       "unit": "dB",
@@ -77,7 +77,7 @@
     {
       "id": "threshold",
       "address": "/Low_End/threshold",
-      "min": -48,
+      "min": -72,
       "max": 0,
       "default": -24,
       "step": 0.1,

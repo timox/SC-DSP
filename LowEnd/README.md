@@ -17,12 +17,19 @@ détecteur.
   configurable. Le gain commun préserve les différences de niveau stéréo.
 - Le gain de la bande grave est la somme en dB d'un terme Punch pondéré par
   l'indicateur d'attaque, d'un terme Sustain pondéré par son complément et
-  d'une réduction de compression (maximum 12 dB). Lissage du gain à 3 ms.
+  d'une réduction de compression déterminée par le seuil et le ratio, sans
+  plafond fixe de réduction. Lissage du gain à 3 ms. Punch et Sustain :
+  −36 à +36 dB ; seuil : −72 à 0 dB ; ratio : 1:1 à 100:1.
+  Les plages temporelles et la fréquence de coupure sont inchangées.
 - Mix interpole en amplitude entre le grave filtré et le grave traité. Le
   signal de référence à Mix=0 est le crossover recombiné, pas l'entrée
   non filtrée; un bypass hôte doit être traité séparément.
 - Pas de limiteur, pas de protection true peak, pas de saturation analogique.
-  Warm Low End désigne uniquement une réponse de gain plus douce.
+  Warm Low End désigne uniquement une réponse de gain plus douce. Le signal
+  flottant de sortie peut dépasser 1 (0 dBFS) : aucun écrêtage, limiteur,
+  gain de compensation ou protection automatique ne doit le modifier. Le
+  niveau de sortie est du ressort de l'utilisateur ; un voyant de clip de
+  l'hôte est informatif uniquement.
 
 ## Profils
 
@@ -41,7 +48,10 @@ avec un signal indépendant à 73 Hz, le résidu de modification à 2 kHz et les
 tests de silence, invariance du découpage de blocs et symétrie stéréo.
 Le test de régression vérifie également les mesures à 73 Hz, le rapport
 stéréo non unitaire et un changement de profil à un échantillon précis
-sans réinitialiser le DSP, pour deux tailles de blocs. Ce test ne constitue
+sans réinitialiser le DSP, pour deux tailles de blocs. Le même banc vérifie les extrêmes aux trois fréquences : Sustain ±36 dB,
+contraste Punch, ratio 100:1 et seuil −72 dB au-delà de l'ancien plafond,
+Mix=0, partitions et conservation de l'image stéréo, y compris des crêtes
+flottantes au-dessus de 1. Ce test ne constitue
 pas une mesure psychoacoustique de l'absence de clic ni un test d'hôte VST3.
 
 Prérequis de test : Faust, compilateur C++17, en-têtes Faust et NumPy.

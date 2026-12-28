@@ -4,10 +4,10 @@ import("stdfaust.lib");
 
 smooth = si.smoo;
 cutoff = hslider("crossover[unit:Hz][scale:log]",120,50,300,1) : smooth : max(50);
-punch = hslider("punch[unit:dB]",0,-6,9,0.1) : smooth;
-sustain = hslider("sustain[unit:dB]",0,-6,6,0.1) : smooth;
-threshold = hslider("threshold[unit:dB]",-24,-48,0,0.1) : smooth;
-ratio = hslider("ratio",1,1,6,0.1) : smooth : max(1);
+punch = hslider("punch[unit:dB]",0,-36,36,0.1) : smooth;
+sustain = hslider("sustain[unit:dB]",0,-36,36,0.1) : smooth;
+threshold = hslider("threshold[unit:dB]",-24,-72,0,0.1) : smooth;
+ratio = hslider("ratio",1,1,100,0.1) : smooth : max(1);
 attack = hslider("detectorAttack[unit:ms]",45,15,100,1) : smooth : max(15);
 release = hslider("detectorRelease[unit:ms]",120,50,300,1) : smooth : max(50);
 mix = hslider("mix[unit:%]",100,0,100,1) : *(0.01) : smooth;
@@ -22,7 +22,7 @@ shape(l,r) = l*g,r*g with {
     // Suppress onset detection near silence.
     activity = clamp(0,1,(meterDb(fast)+75)/20);
     transient = onset*activity;
-    reduction = min(12,max(0,meterDb(slow)-threshold)*(1-1/ratio));
+    reduction = max(0,meterDb(slow)-threshold)*(1-1/ratio);
     db = (punch*transient+sustain*(1-transient)-reduction) : si.smooth(ba.tau2pole(0.003));
     g = 1+mix*(ba.db2linear(db)-1);
 };
